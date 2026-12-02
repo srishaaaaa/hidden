@@ -3369,59 +3369,63 @@ export default function POSBilling() {
 
   if (!isAuthorized) {
     return (
-      <div className="min-h-screen bg-[#0A0A0A] flex flex-col items-center justify-center p-4 relative overflow-hidden font-sans">
-        {/* Gold light behind the card */}
-        <div className="absolute top-[-25%] left-1/2 -translate-x-1/2 w-[900px] h-[700px] rounded-full bg-[radial-gradient(closest-side,rgba(184,137,62,0.28),transparent)] blur-2xl" />
-        <div className="absolute bottom-[-30%] right-[-10%] w-[600px] h-[600px] rounded-full bg-[radial-gradient(closest-side,rgba(184,137,62,0.12),transparent)] blur-3xl" />
-        {/* Fine gold grid */}
-        <div className="absolute inset-0 opacity-[0.07] bg-[linear-gradient(to_right,#B8893E_1px,transparent_1px),linear-gradient(to_bottom,#B8893E_1px,transparent_1px)] bg-[size:5rem_5rem]" />
-        {/* Vignette */}
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_40%,rgba(0,0,0,0.75)_100%)]" />
+      <div className="min-h-screen flex flex-col lg:flex-row font-sans bg-[#FAF7F0]">
+        {/* Brand panel */}
+        <div className="relative lg:w-[48%] min-h-[300px] lg:min-h-screen bg-[#0A0A0A] overflow-hidden flex flex-col items-center justify-center px-8 py-12 text-center">
+          <div className="absolute -top-40 -left-40 w-[520px] h-[520px] rounded-full bg-[radial-gradient(closest-side,rgba(184,137,62,0.30),transparent)]" />
+          <div className="absolute -bottom-48 -right-32 w-[560px] h-[560px] rounded-full bg-[radial-gradient(closest-side,rgba(184,137,62,0.18),transparent)]" />
+          <div className="absolute inset-6 border border-[#B8893E]/30 pointer-events-none" />
+          <div className="absolute inset-9 border border-[#B8893E]/10 pointer-events-none" />
 
-        {/* Card */}
-        <div className="relative z-10 w-full max-w-md rounded-[2rem] p-px bg-gradient-to-b from-[#D9B56C]/70 via-[#B8893E]/20 to-[#B8893E]/60 shadow-[0_40px_120px_rgba(0,0,0,0.8),0_0_80px_rgba(184,137,62,0.15)]">
-          <div className="relative rounded-[calc(2rem-1px)] bg-gradient-to-b from-[#161616] to-[#0D0D0D] px-8 py-10 md:px-11 md:py-12 flex flex-col items-center text-center overflow-hidden">
-            <div className="absolute top-0 left-1/2 -translate-x-1/2 h-px w-2/3 bg-gradient-to-r from-transparent via-[#D9B56C] to-transparent" />
-
-            {/* Logo */}
-            <div className="relative mb-7">
-              <div className="absolute -inset-3 rounded-full bg-[conic-gradient(from_0deg,#B8893E,#F1D89A,#8A6529,#D9B56C,#B8893E)] opacity-70 blur-md" />
-              <div className="relative w-32 h-32 rounded-full p-[3px] bg-[conic-gradient(from_0deg,#B8893E,#F1D89A,#8A6529,#D9B56C,#B8893E)]">
-                <div className="w-full h-full rounded-full overflow-hidden bg-black">
-                  <img src="/logo.png" alt="Hidden Label logo" className="block w-full h-full object-cover" />
-                </div>
+          <div className="relative z-10 flex flex-col items-center">
+            <div className="w-36 h-36 lg:w-44 lg:h-44 rounded-full p-[3px] bg-[conic-gradient(from_0deg,#B8893E,#F1D89A,#8A6529,#D9B56C,#B8893E)] shadow-[0_0_70px_rgba(184,137,62,0.35)]">
+              <div className="w-full h-full rounded-full overflow-hidden bg-black">
+                <img src="/logo.png" alt="Hidden Label logo" className="block w-full h-full object-cover" />
               </div>
             </div>
-
-            {/* Title */}
-            <h1 className="text-[2rem] leading-none font-serif font-semibold tracking-[0.22em] uppercase bg-gradient-to-b from-[#F6E3B0] via-[#D9B56C] to-[#9A7230] bg-clip-text text-transparent">
+            <h2 className="mt-8 text-3xl lg:text-4xl font-serif font-semibold tracking-[0.25em] uppercase bg-gradient-to-b from-[#F6E3B0] via-[#D9B56C] to-[#9A7230] bg-clip-text text-transparent">
               {BRAND_EN}
-            </h1>
-            <div className="flex items-center gap-3 mt-4 mb-2 w-full justify-center">
-              <span className="h-px w-12 bg-gradient-to-r from-transparent to-[#B8893E]/70" />
+            </h2>
+            <div className="flex items-center gap-3 my-5">
+              <span className="h-px w-14 bg-gradient-to-r from-transparent to-[#B8893E]" />
               <span className="w-1.5 h-1.5 rotate-45 bg-[#B8893E]" />
-              <span className="h-px w-12 bg-gradient-to-l from-transparent to-[#B8893E]/70" />
+              <span className="h-px w-14 bg-gradient-to-l from-transparent to-[#B8893E]" />
             </div>
-            <p className="text-[#B8893E] text-[10px] font-semibold uppercase tracking-[0.45em] mb-10">
+            <p className="text-[#D9B56C] text-[11px] font-medium uppercase tracking-[0.5em]">
               {BRAND_SUBTITLE || "Style Beyond Labels"}
             </p>
+            <p className="hidden lg:block mt-10 max-w-xs text-white/40 text-xs leading-relaxed tracking-wide">
+              T-Shirts &middot; Polo &middot; Oversized &middot; Shirts &middot; Jeans &middot; Trousers
+            </p>
+          </div>
+        </div>
 
-            {/* Form */}
-            <form onSubmit={handleVerifyPasscode} className="w-full space-y-5 text-left">
+        {/* Form panel */}
+        <div className="relative flex-1 flex flex-col items-center justify-center px-6 py-14 lg:px-16">
+          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#9A7230] via-[#D9B56C] to-[#9A7230]" />
+
+          <div className="w-full max-w-sm">
+            <p className="text-[#B8893E] text-[10px] font-bold uppercase tracking-[0.4em] mb-3">Welcome back</p>
+            <h1 className="text-4xl font-serif font-semibold text-[#111111] leading-tight">
+              Sign in to your<br />terminal
+            </h1>
+            <div className="mt-5 mb-10 h-px w-16 bg-[#B8893E]" />
+
+            <form onSubmit={handleVerifyPasscode} className="space-y-6">
               <div className="space-y-2.5">
-                <label className="text-[10px] font-semibold text-[#D9B56C]/80 uppercase tracking-[0.3em] ml-1">
+                <label className="text-[10px] font-bold text-[#111111]/70 uppercase tracking-[0.3em]">
                   Passcode
                 </label>
                 <div className="relative group/input">
-                  <div className="absolute left-5 top-1/2 -translate-y-1/2 text-[#B8893E]/70 group-focus-within/input:text-[#D9B56C] transition-colors">
+                  <div className="absolute left-4 top-1/2 -translate-y-1/2 text-[#B8893E]">
                     <Lock className="w-4 h-4" />
                   </div>
                   <input
                     type={showPasscode ? "text" : "password"}
                     name="update-pos-passcode"
                     autoComplete="new-password"
-                    placeholder="••••••••"
-                    className="w-full bg-white/[0.03] border border-[#B8893E]/25 hover:border-[#B8893E]/50 focus:border-[#D9B56C] focus:bg-white/[0.06] focus:shadow-[0_0_0_4px_rgba(184,137,62,0.12)] rounded-xl pl-13 pr-13 py-4 text-[#F6E3B0] font-mono tracking-[0.35em] text-lg focus:outline-none transition-all placeholder:text-white/15"
+                    placeholder="Enter passcode"
+                    className="w-full bg-white border border-[#111111]/15 hover:border-[#B8893E]/60 focus:border-[#B8893E] focus:shadow-[0_0_0_4px_rgba(184,137,62,0.15)] rounded-none pl-12 pr-12 py-4 text-[#111111] font-mono tracking-[0.3em] text-base focus:outline-none transition-all placeholder:text-[#111111]/25 placeholder:tracking-normal placeholder:font-sans placeholder:text-sm"
                     value={passcode}
                     onChange={(e) => {
                       setPasscode(e.target.value);
@@ -3432,14 +3436,14 @@ export default function POSBilling() {
                   <button
                     type="button"
                     onClick={() => setShowPasscode(!showPasscode)}
-                    className="absolute right-5 top-1/2 -translate-y-1/2 text-white/30 hover:text-[#D9B56C] transition-colors cursor-pointer"
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-[#111111]/35 hover:text-[#B8893E] transition-colors cursor-pointer"
                     aria-label={showPasscode ? "Hide passcode" : "Show passcode"}
                   >
                     {showPasscode ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
                 {passcodeError && (
-                  <p className="text-xs text-red-400 font-semibold mt-2 ml-1 animate-in fade-in slide-in-from-top-1">
+                  <p className="text-xs text-red-600 font-semibold animate-in fade-in slide-in-from-top-1">
                     {passcodeError}
                   </p>
                 )}
@@ -3447,22 +3451,18 @@ export default function POSBilling() {
 
               <button
                 type="submit"
-                className="w-full py-4 mt-2 rounded-xl bg-gradient-to-r from-[#9A7230] via-[#D9B56C] to-[#9A7230] hover:brightness-110 active:scale-[0.98] text-[#0A0A0A] font-bold text-xs uppercase tracking-[0.35em] transition-all shadow-[0_12px_40px_rgba(184,137,62,0.35)] flex items-center justify-center gap-3 group cursor-pointer"
+                className="w-full py-4 bg-[#111111] hover:bg-black active:scale-[0.99] text-[#D9B56C] font-bold text-xs uppercase tracking-[0.4em] transition-all flex items-center justify-center gap-3 group cursor-pointer border border-[#111111] hover:border-[#B8893E] shadow-[0_14px_30px_rgba(17,17,17,0.25)]"
               >
                 Enter
                 <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </button>
             </form>
 
-            <div className="mt-9 inline-flex items-center gap-2 text-[9px] font-semibold tracking-[0.3em] uppercase text-white/35">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#B8893E] animate-pulse" />
-              Secure Terminal
-            </div>
+            <p className="mt-12 text-[#111111]/40 text-[10px] font-semibold uppercase tracking-[0.3em] flex items-center gap-2">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#B8893E]" />
+              Secure access &bull; Staff &amp; Admin
+            </p>
           </div>
-        </div>
-
-        <div className="relative z-10 mt-8 text-[#B8893E]/40 text-[9px] font-semibold tracking-[0.35em] uppercase">
-          {BRAND_EN} &bull; Point of Sale
         </div>
 
         {/* Floating PWA Install Card */}
