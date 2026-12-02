@@ -18,10 +18,12 @@ Only use the publishable/anon key in the app. Never put a service-role or secret
 ## 2. Database
 
 In the Supabase SQL Editor, run `supabase_NEW_PROJECT_SETUP.sql` once. It creates every table
-(including birthdays, UPI and measurements), the access grants, the Hidden Label shop profile
-and the six product categories. Optional follow-up scripts (all safe to re-run):
-`supabase_product_details_migration.sql`, `supabase_coupon_sharing_migration.sql`,
-`supabase_outstanding_credits_migration.sql`, `supabase_all_updates_migration.sql`.
+and function (including credits, birthdays, UPI and measurements), the access grants, the Hidden
+Label shop profile and the six product categories.
+
+The small `supabase_*_migration.sql` files (product details, coupon sharing, birthdays, measurements)
+are already included in that script. They are kept only because the app's error messages point to
+them, and each is safe to re-run on an older database.
 
 ## 3. Run
 
