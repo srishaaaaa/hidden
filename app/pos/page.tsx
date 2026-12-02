@@ -66,6 +66,8 @@ import {
   CreditCard,
   SlidersHorizontal,
   Ruler,
+  Settings,
+  X as CloseIcon,
 } from "lucide-react";
 import {
   verifyPasscode,
@@ -103,6 +105,7 @@ import OverdueTaskAlarmModal from "@/app/components/OverdueTaskAlarmModal";
 import StockAdjustmentModal from "@/app/components/StockAdjustmentModal";
 import StockMovements from "@/app/components/StockMovements";
 import Birthdays from "@/app/components/Birthdays";
+import StoreSettings from "@/app/components/StoreSettings";
 import UpiPaymentPanel from "@/app/components/UpiPaymentPanel";
 import type { UpiVia } from "@/lib/upi";
 import { CreateBarcodeModal } from "@/app/components/barcode/CreateBarcodeModal";
@@ -486,6 +489,7 @@ export default function POSBilling() {
   >("billing");
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false);
   // Measurements are drafted per billing line and only saved (with the bill) when the sale / advance order completes.
+  const [showSettingsPanel, setShowSettingsPanel] = useState(false);
   const [measureItemId, setMeasureItemId] = useState<string | null>(null);
   const [itemMeasurements, setItemMeasurements] = useState<Record<string, ItemMeasurement>>({});
   const [measurementsRefresh, setMeasurementsRefresh] = useState(0);
@@ -4382,6 +4386,24 @@ export default function POSBilling() {
             {role === "admin" && (
               <button
                 onClick={() => {
+                  setActiveTab("store_settings");
+                  setCompletedBillData(null);
+                  if (mainScrollRef.current) mainScrollRef.current.scrollTop = 0;
+                  window.scrollTo({ top: 0, behavior: "instant" });
+                }}
+                className={`w-full flex items-center gap-3.5 px-3.5 py-3 rounded-xl font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer ${
+                  activeTab === "store_settings"
+                    ? "bg-white text-[#27272A] shadow-md"
+                    : "text-white/90 hover:bg-white/20 hover:text-white"
+                }`}
+              >
+                <Settings className="w-5 h-5 shrink-0" />
+                Settings
+              </button>
+            )}
+            {role === "admin" && (
+              <button
+                onClick={() => {
                   setActiveTab("coupons");
                   setCompletedBillData(null);
                   if (mainScrollRef.current) mainScrollRef.current.scrollTop = 0;
@@ -4885,6 +4907,16 @@ export default function POSBilling() {
                     Quick Invoice generator &amp; database synced checkout
                   </p>
                 </div>
+                {role === "admin" && (
+                  <button
+                    onClick={() => setShowSettingsPanel(true)}
+                    className="inline-flex items-center gap-2 rounded-full border border-black/10 bg-white px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#111111] shadow-sm transition-colors hover:border-[#B8893E] hover:text-[#B8893E] cursor-pointer"
+                    title="Edit shop details, theme and UPI"
+                  >
+                    <Settings className="w-4 h-4" />
+                    Shop Settings
+                  </button>
+                )}
               </div>
 
               {/* Grid Layout */}
@@ -5779,7 +5811,7 @@ export default function POSBilling() {
                           customerPhone={customerPhone}
                           upiVia={upiVia}
                           onUpiViaChange={setUpiVia}
-                          onOpenSettings={() => setActiveTab("store_settings")}
+                          onOpenSettings={() => setShowSettingsPanel(true)}
                         />
                       ) : (
                         <div className="bg-[#FFFFFF]/40 border border-black/10 rounded-xl p-4 mt-2">
@@ -9720,6 +9752,30 @@ export default function POSBilling() {
             setExternalScannedCode(code);
           }}
         />
+
+        {/* STORE SETTINGS TAB */}
+        {role === "admin" && activeTab === "store_settings" && (
+          <div className="max-w-7xl mx-auto w-full pb-8">
+            <StoreSettings productsCount={catalog.length} />
+          </div>
+        )}
+
+        {/* SHOP SETTINGS DRAWER (opened from the billing screen) */}
+        {role === "admin" && showSettingsPanel && (
+          <div className="fixed inset-0 z-[300] flex justify-end" role="dialog" aria-modal="true">
+            <div className="absolute inset-0 bg-black/50 backdrop-blur-[2px]" onClick={() => setShowSettingsPanel(false)} />
+            <div className="relative h-full w-full max-w-3xl bg-[#FAFAF7] shadow-2xl overflow-y-auto p-4 sm:p-6 animate-in slide-in-from-right duration-300">
+              <button
+                onClick={() => setShowSettingsPanel(false)}
+                className="absolute top-4 right-4 z-10 rounded-full border border-black/10 bg-white p-2 text-[#111111] shadow-sm hover:bg-gray-50 cursor-pointer"
+                aria-label="Close settings"
+              >
+                <CloseIcon className="w-4 h-4" />
+              </button>
+              <StoreSettings productsCount={catalog.length} />
+            </div>
+          </div>
+        )}
 
         {/* BIRTHDAYS TAB */}
         {role === "admin" && activeTab === "birthdays" && (
