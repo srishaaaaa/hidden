@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { AtSign, RotateCcw, Save, Store, Sparkles, Check, Phone, Mail, MapPin, QrCode } from 'lucide-react';
+import { AtSign, RotateCcw, Save, Store, Sparkles, Check, Phone, Mail, MapPin, QrCode, Palette } from 'lucide-react';
 import {
   BRAND_ADDRESS,
   BRAND_EMAIL,
@@ -17,6 +17,7 @@ import {
   profileFromSettings,
   DEFAULT_UPI_MESSAGE,
 } from '@/lib/brand';
+import { CARD_COLOR_PRESETS, applyShopTheme, isValidHex, normalizeHex } from '@/lib/shopTheme';
 import { buildPayPageLink, fillUpiMessage, isValidUpiId, siteBaseUrl } from '@/lib/upi';
 import { fetchStoreSettings, saveStoreSettings } from '@/app/pos/actions';
 
@@ -136,6 +137,7 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
     }
 
     if (!form.address.trim()) errs.address = 'Shop address is required';
+    if (!isValidHex(form.cardColor)) errs.cardColor = 'Enter a valid colour, e.g. #111111';
 
     if (form.upiId.trim() && !isValidUpiId(form.upiId)) errs.upiId = 'Enter a valid UPI ID, e.g. 9361684963@okaxis';
     const gDigits = digitsOf(form.gpayNumber);
@@ -164,7 +166,7 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
         address: form.address,
         instagramId: form.instagramId,
         logoUrl: BRAND_LOGO,
-        cardColor: '#111111',
+        cardColor: normalizeHex(form.cardColor) || '#111111',
         upiId: form.upiId,
         upiPayeeName: form.upiPayeeName,
         gpayNumber: form.gpayNumber,
@@ -173,6 +175,7 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
 
       if (res.success) {
         applyShopProfile(profileFromSettings({ ...form, logoUrl: BRAND_LOGO }));
+        applyShopTheme(form.cardColor);
         setFeedback({ type: 'success', message: 'Store profile saved successfully!' });
         setTimeout(() => setFeedback(null), 4000);
       } else {
@@ -191,7 +194,7 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="flex items-center gap-2.5 text-[26px] font-black text-[#111111] tracking-tight leading-tight">
-            <span className="w-1.5 h-7 rounded-full bg-[#111111] flex-shrink-0 inline-block" />
+            <span className="w-1.5 h-7 rounded-full bg-shop flex-shrink-0 inline-block" />
             <span>Store Settings</span>
           </h2>
           <p className="text-sm font-medium text-gray-600 leading-snug">
@@ -212,7 +215,7 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
             type="button"
             onClick={handleSave}
             disabled={saving || loading}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#111111] px-5 py-2 text-xs sm:text-sm font-bold text-white shadow-md transition-all hover:brightness-95 active:scale-95 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-full bg-shop px-5 py-2 text-xs sm:text-sm font-bold text-white shadow-md transition-all hover:brightness-95 active:scale-95 disabled:opacity-50"
           >
             <Save size={14} />
             {saving ? 'Saving...' : 'Save Settings'}
@@ -252,7 +255,7 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
 
             <Field label="Full Name / Proprietor" error={errors.ownerName}>
               <input
-                className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-[#111111] focus:ring-2 focus:ring-[#111111]/25"
+                className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25"
                 value={form.ownerName}
                 onChange={e => set('ownerName', e.target.value)}
                 placeholder="Malini Suresh"
@@ -261,22 +264,63 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
 
             <Field label="Shop Name" error={errors.name}>
               <input
-                className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-[#111111] focus:ring-2 focus:ring-[#111111]/25"
+                className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25"
                 value={form.name}
                 onChange={e => set('name', e.target.value)}
                 placeholder="Hidden Label"
               />
             </Field>
 
-            <Field label="Business Type / Tagline">
+            <Field label="Company / Business Type">
               <input
-                className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-[#111111] focus:ring-2 focus:ring-[#111111]/25"
+                className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25"
                 value={form.businessType}
                 onChange={e => set('businessType', e.target.value)}
-                placeholder="The joy of dressing is an art"
+                placeholder="Style Beyond Labels"
               />
             </Field>
           </div>
+        </div>
+
+        {/* PREFERRED COLOUR THEME */}
+        <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm xl:col-span-2">
+          <SectionTitle icon={<Palette size={18} />} title="Preferred Colour Theme" hint="Accent colour for buttons, borders and highlights across the app" />
+          <div className="flex flex-wrap items-center gap-3">
+            {CARD_COLOR_PRESETS.map(c => (
+              <button
+                key={c}
+                type="button"
+                onClick={() => { set('cardColor', c); applyShopTheme(c); }}
+                title={c}
+                className={`h-10 w-10 rounded-full border-2 transition-transform hover:scale-110 cursor-pointer ${
+                  normalizeHex(form.cardColor) === c ? 'border-[#B8893E] ring-2 ring-[#B8893E]/40' : 'border-gray-200'
+                }`}
+                style={{ backgroundColor: c }}
+              />
+            ))}
+            <div className="flex items-center gap-2 ml-2">
+              <input
+                type="color"
+                value={normalizeHex(form.cardColor) || '#111111'}
+                onChange={e => { set('cardColor', e.target.value); applyShopTheme(e.target.value); }}
+                className="h-10 w-12 cursor-pointer rounded-lg border border-gray-200 bg-white p-1"
+                aria-label="Pick a custom colour"
+              />
+              <input
+                className="w-28 rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm font-mono font-medium text-black outline-none focus:border-[#B8893E]"
+                value={form.cardColor}
+                onChange={e => {
+                  set('cardColor', e.target.value);
+                  if (isValidHex(e.target.value)) applyShopTheme(e.target.value);
+                }}
+                placeholder="#111111"
+              />
+            </div>
+          </div>
+          {errors.cardColor && <span className="mt-2 block text-xs font-bold text-red-600">{errors.cardColor}</span>}
+          <p className="mt-3 text-xs font-medium text-gray-500">
+            Pick a dark colour so white text stays readable. Press Save Settings to keep it.
+          </p>
         </div>
 
         {/* CONTACT DETAILS */}
@@ -286,7 +330,7 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
             <Field label="Primary Phone Number" error={errors.phone}>
               <input
                 type="tel"
-                className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-[#111111] focus:ring-2 focus:ring-[#111111]/25"
+                className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25"
                 value={form.phone}
                 onChange={e => set('phone', e.target.value)}
                 placeholder="93616 84963"
@@ -296,7 +340,7 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
             <Field label="Secondary / Shop Contact Number">
               <input
                 type="tel"
-                className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-[#111111] focus:ring-2 focus:ring-[#111111]/25"
+                className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25"
                 value={form.shopContact}
                 onChange={e => set('shopContact', e.target.value)}
                 placeholder="93616 84963"
@@ -306,7 +350,7 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
             <Field label="Email Address" error={errors.email}>
               <input
                 type="email"
-                className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-[#111111] focus:ring-2 focus:ring-[#111111]/25"
+                className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25"
                 value={form.email}
                 onChange={e => set('email', e.target.value)}
                 placeholder="sureraina03@gmail.com"
@@ -322,7 +366,7 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
             <Field label="Shop Address" error={errors.address}>
               <textarea
                 rows={3}
-                className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-[#111111] focus:ring-2 focus:ring-[#111111]/25"
+                className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25"
                 value={form.address}
                 onChange={e => set('address', e.target.value)}
                 placeholder="No 14 Rajiv Gandhi Nagar, Mel Ayanambakkam, Chennai - 95"
@@ -335,7 +379,7 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
                   <AtSign size={16} />
                 </span>
                 <input
-                  className="w-full pl-9 rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-[#111111] focus:ring-2 focus:ring-[#111111]/25"
+                  className="w-full pl-9 rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25"
                   value={form.instagramId}
                   onChange={e => set('instagramId', e.target.value)}
                   placeholder="hidde_nlabel"
@@ -366,7 +410,7 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             <Field label="UPI ID (where money is received)" error={errors.upiId}>
               <input
-                className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-[#111111] focus:ring-2 focus:ring-[#111111]/25"
+                className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25"
                 value={form.upiId}
                 onChange={e => set('upiId', e.target.value.trim())}
                 placeholder="e.g. 9361684963@okaxis"
@@ -376,7 +420,7 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
             </Field>
             <Field label="Payee Name (shown in UPI app)">
               <input
-                className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-[#111111] focus:ring-2 focus:ring-[#111111]/25"
+                className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25"
                 value={form.upiPayeeName}
                 onChange={e => set('upiPayeeName', e.target.value)}
                 placeholder={form.name || 'Hidden Label'}
@@ -385,7 +429,7 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
             <Field label="GPay Number" error={errors.gpayNumber}>
               <input
                 type="tel"
-                className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-[#111111] focus:ring-2 focus:ring-[#111111]/25"
+                className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25"
                 value={form.gpayNumber}
                 onChange={e => set('gpayNumber', e.target.value)}
                 placeholder="93616 84963"
@@ -403,7 +447,7 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
             <Field label="WhatsApp Payment Message">
               <textarea
                 rows={10}
-                className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-[#111111] focus:ring-2 focus:ring-[#111111]/25"
+                className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25"
                 value={form.upiMessage}
                 onChange={e => set('upiMessage', e.target.value)}
               />
@@ -443,7 +487,7 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
             hint="Live synchronized inventory from Supabase database"
           />
           <div className="flex flex-wrap items-center gap-3">
-            <span className="rounded-full bg-[#FAFAF7] border border-[#111111]/30 px-3.5 py-1 text-xs font-bold text-[#111111]">
+            <span className="rounded-full bg-[#FAFAF7] border border-shop/30 px-3.5 py-1 text-xs font-bold text-[#111111]">
               {productsCount} Items in Live Catalogue
             </span>
           </div>

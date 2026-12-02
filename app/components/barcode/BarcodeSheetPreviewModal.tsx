@@ -95,7 +95,7 @@ export const BarcodeSheetPreviewModal: React.FC<BarcodeSheetPreviewModalProps> =
       <div className="absolute inset-0" onClick={onClose} />
       <div className="relative z-10 bg-white rounded-none sm:rounded-3xl max-w-4xl w-full h-[100dvh] max-h-[100dvh] sm:h-auto sm:max-h-[92vh] border-0 sm:border border-gray-200 shadow-2xl overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="flex items-center justify-between px-4 py-3 sm:px-6 sm:py-4 border-b border-[#C9A063]/40 bg-gradient-to-r from-[#111111] to-[#5E0B2B] text-white shrink-0">
+        <div className="flex items-center justify-between px-4 py-3 sm:px-6 sm:py-4 border-b border-[#C9A063]/40 bg-gradient-to-r from-shop to-[#5E0B2B] text-white shrink-0">
           <div>
             <h3 className="text-lg sm:text-xl font-serif font-semibold tracking-normal text-white">Print Preview</h3>
             <p className="text-[11px] sm:text-xs text-[#F6E3B4] font-semibold">
@@ -217,7 +217,7 @@ export const BarcodeSheetPreviewModal: React.FC<BarcodeSheetPreviewModalProps> =
                 onClose()
                 onPrint()
               }}
-              className="px-4 py-2 sm:px-6 sm:py-2.5 rounded-xl bg-[#111111] border border-[#111111] text-white text-xs font-semibold uppercase tracking-[0.08em] hover:bg-[#000000] transition-all shadow-md flex items-center gap-1.5 sm:gap-2 cursor-pointer shrink-0"
+              className="px-4 py-2 sm:px-6 sm:py-2.5 rounded-xl bg-shop border border-shop text-white text-xs font-semibold uppercase tracking-[0.08em] hover:bg-[#000000] transition-all shadow-md flex items-center gap-1.5 sm:gap-2 cursor-pointer shrink-0"
             >
               <Printer size={15} /> Print Labels
             </button>

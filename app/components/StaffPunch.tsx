@@ -173,8 +173,8 @@ export default function StaffPunch({ embedded = false }: { embedded?: boolean })
       </div>
 
       {/* Main Card */}
-      <div className="w-full max-w-md bg-white rounded-3xl p-6 sm:p-8 border border-[#111111]/25 shadow-xl relative overflow-hidden">
-        <div className="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-[#111111] via-[#C9A063] to-[#111111]" />
+      <div className="w-full max-w-md bg-white rounded-3xl p-6 sm:p-8 border border-shop/25 shadow-xl relative overflow-hidden">
+        <div className="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-shop via-[#C9A063] to-shop" />
 
         <div className="text-center mb-6">
           <div className="w-20 h-20 rounded-2xl bg-[#F5EFE0] ring-1 ring-[#B8893E]/40 mx-auto mb-3 overflow-hidden shadow-sm">
@@ -201,7 +201,7 @@ export default function StaffPunch({ embedded = false }: { embedded?: boolean })
                   <button
                     key={s.id}
                     onClick={() => selectStaff(s)}
-                    className="w-full text-left p-3.5 rounded-2xl border border-gray-100 bg-[#FAFAF7]/50 hover:bg-[#FAFAF7] hover:border-[#111111]/30 transition-all flex items-center justify-between group cursor-pointer"
+                    className="w-full text-left p-3.5 rounded-2xl border border-gray-100 bg-[#FAFAF7]/50 hover:bg-[#FAFAF7] hover:border-shop/30 transition-all flex items-center justify-between group cursor-pointer"
                   >
                     <div>
                       <h4 className="font-bold text-gray-900 text-sm group-hover:text-[#111111] transition-colors">{s.name}</h4>
@@ -220,7 +220,7 @@ export default function StaffPunch({ embedded = false }: { embedded?: boolean })
         {/* STEP 2: PUNCH IN / OUT */}
         {step === 'punch' && selectedStaff && (
           <div className="space-y-5 text-center">
-            <div className="p-4 rounded-2xl bg-[#FAFAF7] border border-[#111111]/20">
+            <div className="p-4 rounded-2xl bg-[#FAFAF7] border border-shop/20">
               <h3 className="font-black text-gray-900 text-lg">{selectedStaff.name}</h3>
               <p className="text-xs font-bold text-[#111111]">{selectedStaff.role}</p>
             </div>
@@ -292,7 +292,7 @@ export default function StaffPunch({ embedded = false }: { embedded?: boolean })
 
             <button
               onClick={reset}
-              className="w-full py-3 bg-[#111111] hover:bg-[#000000] text-white font-bold text-xs uppercase tracking-wider rounded-xl transition-colors cursor-pointer"
+              className="w-full py-3 bg-shop hover:bg-[#000000] text-white font-bold text-xs uppercase tracking-wider rounded-xl transition-colors cursor-pointer"
             >
               Done / Next Staff Member
             </button>

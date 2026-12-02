@@ -11,7 +11,7 @@ export default function StaffWorkAllocationPage() {
   return (
     <div className="min-h-screen bg-white">
       {/* Top Header */}
-      <header className="bg-[#111111] text-white px-6 py-4 flex items-center justify-between shadow-md">
+      <header className="bg-shop text-white px-6 py-4 flex items-center justify-between shadow-md">
         <div className="flex items-center gap-3">
           <img
             src="/logo.png"

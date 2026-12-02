@@ -112,7 +112,7 @@ export default function InvoiceTotalsBlock({
       )}
 
       {/* Divider & TOTAL */}
-      <div className="border-t-2 border-[#111111] py-2 mt-2 flex justify-between items-baseline">
+      <div className="border-t-2 border-shop py-2 mt-2 flex justify-between items-baseline">
         <span className="text-sm font-black uppercase tracking-wider text-[#111111]">
           {totals.gstAmount > 0 ? (totals.taxMode === "exclusive" ? "TOTAL (GST added)" : "TOTAL (incl. GST)") : "TOTAL"}
         </span>

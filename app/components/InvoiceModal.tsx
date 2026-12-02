@@ -99,7 +99,7 @@ export default function InvoiceModal({
         {/* Header Bar — Streamlined Single-Action Layout */}
         <div className="px-4 py-3 flex justify-between items-center bg-neutral-900 text-white border-b border-neutral-800 shrink-0">
           <div className="flex items-center gap-2 sm:gap-3">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#111111]" />
+            <span className="w-2.5 h-2.5 rounded-full bg-shop" />
             <h3 className="font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 text-white">
               <span>Invoice Preview</span>
               <span className="text-neutral-400 font-mono">#{orderId}</span>
@@ -111,7 +111,7 @@ export default function InvoiceModal({
               type="button"
               onClick={handlePrint}
               disabled={!normalizedOrder}
-              className="flex items-center gap-1.5 text-xs font-bold text-white px-3 py-1.5 bg-[#111111] hover:bg-[#000000] rounded-lg transition-colors cursor-pointer shadow-xs disabled:opacity-50"
+              className="flex items-center gap-1.5 text-xs font-bold text-white px-3 py-1.5 bg-shop hover:bg-[#000000] rounded-lg transition-colors cursor-pointer shadow-xs disabled:opacity-50"
             >
               <Printer className="w-4 h-4" />
               <span>Print Invoice</span>

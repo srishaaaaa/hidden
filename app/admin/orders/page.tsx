@@ -294,7 +294,7 @@ export default function AdminOrdersPage() {
     <div className="min-h-screen bg-[#FAFAF7] text-[#111111] font-sans p-4 sm:p-8">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header Bar */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-[#111111]/20 shadow-xs">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-shop/20 shadow-xs">
           <div>
             <div className="flex items-center gap-2 mb-1">
               <Link
@@ -338,7 +338,7 @@ export default function AdminOrdersPage() {
             </Link>
             <Link
               href="/admin/analytics"
-              className="px-3.5 py-2 bg-[#111111] hover:bg-[#B8893E] text-white text-xs font-bold rounded-xl shadow-xs transition-colors"
+              className="px-3.5 py-2 bg-shop hover:bg-[#B8893E] text-white text-xs font-bold rounded-xl shadow-xs transition-colors"
             >
               Analytics
             </Link>
@@ -436,7 +436,7 @@ export default function AdminOrdersPage() {
               placeholder="Search by invoice ID, customer name, or phone..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 text-xs border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#111111]/20 focus:border-[#111111]"
+              className="w-full pl-9 pr-4 py-2 text-xs border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-shop/20 focus:border-shop"
             />
           </div>
 
@@ -504,7 +504,7 @@ export default function AdminOrdersPage() {
                         <p className="text-xs text-gray-500 max-w-sm">{fetchError}</p>
                         <button
                           onClick={() => fetchOrders()}
-                          className="px-4 py-2 bg-[#111111] text-white text-xs font-bold rounded-xl hover:bg-[#B8893E] transition-colors cursor-pointer"
+                          className="px-4 py-2 bg-shop text-white text-xs font-bold rounded-xl hover:bg-[#B8893E] transition-colors cursor-pointer"
                         >
                           Retry
                         </button>
@@ -614,7 +614,7 @@ export default function AdminOrdersPage() {
                 <div className="flex gap-2">
                   <button
                     onClick={() => setVisibleCount((v) => v + PAGE)}
-                    className="px-4 py-2 rounded-lg bg-[#111111] hover:bg-[#000000] text-white text-[11px] font-black uppercase tracking-wider cursor-pointer"
+                    className="px-4 py-2 rounded-lg bg-shop hover:bg-[#000000] text-white text-[11px] font-black uppercase tracking-wider cursor-pointer"
                   >
                     Show {PAGE} more
                   </button>

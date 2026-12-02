@@ -101,7 +101,7 @@ export default function CouponView({ shop, coupon, customerName }: { shop: Shop;
     <main className="flex min-h-[100dvh] w-full items-center justify-center bg-[radial-gradient(circle_at_top,#FBE9DA,#F3E3D0_55%,#EBD6BF)] p-3 sm:p-6">
       <div className="relative flex w-full max-w-[360px] flex-col overflow-hidden rounded-[1.75rem] bg-white shadow-[0_25px_60px_-15px_rgba(94,11,43,0.45)] ring-1 ring-[#C9A063]/60 md:max-w-[820px] md:flex-row">
         {/* Ruby panel */}
-        <div className="relative flex shrink-0 flex-col items-center justify-center bg-gradient-to-br from-[#111111] via-[#8E1240] to-[#5E0B2B] px-5 pb-8 pt-5 text-center md:w-[36%] md:px-6 md:py-8">
+        <div className="relative flex shrink-0 flex-col items-center justify-center bg-gradient-to-br from-shop via-[#8E1240] to-[#5E0B2B] px-5 pb-8 pt-5 text-center md:w-[36%] md:px-6 md:py-8">
           <div className="pointer-events-none absolute inset-2.5 rounded-[1.25rem] border border-[#C9A063]/50 md:inset-3" />
           {customerName && (
             <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.3em] text-[#E9CC8E]">For {customerName}</p>
@@ -137,7 +137,7 @@ export default function CouponView({ shop, coupon, customerName }: { shop: Shop;
           <button
             type="button"
             onClick={copy}
-            className="mt-3 flex w-full items-center justify-between rounded-2xl border-2 border-dashed border-[#111111]/60 bg-[#F5EFE0] px-4 py-2.5 transition-colors hover:bg-[#FBE7D6]"
+            className="mt-3 flex w-full items-center justify-between rounded-2xl border-2 border-dashed border-shop/60 bg-[#F5EFE0] px-4 py-2.5 transition-colors hover:bg-[#FBE7D6]"
           >
             <span className="min-w-0 text-left">
               <span className="block text-[9px] font-bold uppercase tracking-[0.25em] text-gray-500">Coupon code</span>
@@ -177,7 +177,7 @@ export default function CouponView({ shop, coupon, customerName }: { shop: Shop;
             type="button"
             onClick={download}
             disabled={busy || !valid}
-            className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#111111] to-[#5E0B2B] py-3 text-xs font-bold uppercase tracking-[0.15em] text-[#F6E3B4] shadow-lg transition-transform active:scale-[0.98] disabled:opacity-50 md:mt-auto"
+            className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-shop to-[#5E0B2B] py-3 text-xs font-bold uppercase tracking-[0.15em] text-[#F6E3B4] shadow-lg transition-transform active:scale-[0.98] disabled:opacity-50 md:mt-auto"
           >
             {busy ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
             {busy ? "Preparing PDF…" : "Download Coupon (PDF)"}

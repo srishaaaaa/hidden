@@ -55,6 +55,7 @@ export const applyShopTheme = (hex?: string) => {
   const base = hex && isValidHex(hex) ? hex : DEFAULT_CARD_COLOR
   const rgb = toRgb(base)
   const root = document.documentElement
+  root.style.setProperty('--shop-hex', normalizeHex(base))
   root.style.setProperty('--shop-card-rgb', channels(rgb))
   root.style.setProperty('--shop-accent-rgb', channels(lighten(rgb)))
   root.style.setProperty('--shop-soft-rgb', '250 250 247')
@@ -87,9 +88,9 @@ const toHex = ({ r, g, b }: Rgb) =>
 export const resolveCardSoftHex = (): string => toHex(mixWhite(toRgb(readCachedCardColor()), 0.85))
 
 export const CARD_COLOR_PRESETS = [
-  '#111111', // Black (primary)
-  '#000000', // Pure black
+  '#111111', // Black (default)
   '#B8893E', // Gold
-  '#111827', // Charcoal
-  '#B8893E', // Gold accent
+  '#0F172A', // Midnight navy
+  '#6B1D3A', // Burgundy
+  '#0F5132', // Emerald
 ]

@@ -343,17 +343,17 @@ export default function Attendance({ role = 'admin' }: AttendanceProps) {
     <div className="space-y-6">
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed top-5 right-5 z-[300] bg-[#111111] text-white px-4 py-2.5 rounded-xl shadow-xl border border-white/20 text-xs font-bold flex items-center gap-2 animate-in fade-in slide-in-from-top-3">
+        <div className="fixed top-5 right-5 z-[300] bg-shop text-white px-4 py-2.5 rounded-xl shadow-xl border border-white/20 text-xs font-bold flex items-center gap-2 animate-in fade-in slide-in-from-top-3">
           <CheckCircle2 size={16} className="text-[#111111]" />
           {toastMessage}
         </div>
       )}
 
       {/* Header & Sub-Tabs */}
-      <div className="bg-white rounded-2xl p-5 border border-[#111111]/20 shadow-sm flex flex-wrap items-center justify-between gap-4">
+      <div className="bg-white rounded-2xl p-5 border border-shop/20 shadow-sm flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 className="flex items-center gap-2.5 text-[22px] sm:text-[26px] font-black text-[#111111] tracking-tight leading-tight">
-            <span className="w-1.5 h-7 rounded-full bg-[#111111] flex-shrink-0 inline-block" />
+            <span className="w-1.5 h-7 rounded-full bg-shop flex-shrink-0 inline-block" />
             <span>Attendance</span>
           </h2>
           <p className="text-xs font-semibold text-gray-500 mt-1">
@@ -363,11 +363,11 @@ export default function Attendance({ role = 'admin' }: AttendanceProps) {
           </p>
         </div>
 
-        <div className="flex items-center gap-1.5 bg-[#FAFAF7] p-1 rounded-xl border border-[#111111]/20">
+        <div className="flex items-center gap-1.5 bg-[#FAFAF7] p-1 rounded-xl border border-shop/20">
           <button
             onClick={() => setTab('today')}
             className={`px-4 py-2 rounded-lg font-bold text-xs transition-colors cursor-pointer ${
-              tab === 'today' ? 'bg-[#111111] text-white shadow-xs' : 'text-gray-600 hover:text-gray-900'
+              tab === 'today' ? 'bg-shop text-white shadow-xs' : 'text-gray-600 hover:text-gray-900'
             }`}
           >
             Today's Attendance
@@ -376,7 +376,7 @@ export default function Attendance({ role = 'admin' }: AttendanceProps) {
             <button
               onClick={() => setTab('staff')}
               className={`px-4 py-2 rounded-lg font-bold text-xs transition-colors cursor-pointer ${
-                tab === 'staff' ? 'bg-[#111111] text-white shadow-xs' : 'text-gray-600 hover:text-gray-900'
+                tab === 'staff' ? 'bg-shop text-white shadow-xs' : 'text-gray-600 hover:text-gray-900'
               }`}
             >
               Staff Directory ({staff.length})
@@ -385,7 +385,7 @@ export default function Attendance({ role = 'admin' }: AttendanceProps) {
           <button
             onClick={() => setTab('report')}
             className={`px-4 py-2 rounded-lg font-bold text-xs transition-colors cursor-pointer ${
-              tab === 'report' ? 'bg-[#111111] text-white shadow-xs' : 'text-gray-600 hover:text-gray-900'
+              tab === 'report' ? 'bg-shop text-white shadow-xs' : 'text-gray-600 hover:text-gray-900'
             }`}
           >
             Monthly Report
@@ -397,19 +397,19 @@ export default function Attendance({ role = 'admin' }: AttendanceProps) {
       {tab === 'today' && (
         <div className="space-y-4">
           {/* Quick Staff Check-in & Punch Card */}
-          <div className="bg-gradient-to-br from-white to-[#FAFAF7] rounded-2xl p-5 sm:p-6 border border-[#111111]/20 shadow-md">
+          <div className="bg-gradient-to-br from-white to-[#FAFAF7] rounded-2xl p-5 sm:p-6 border border-shop/20 shadow-md">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
               {/* Date, Time & Staff Selector */}
               <div className="space-y-3">
                 <div className="flex items-center gap-2.5">
-                  <span className="px-3 py-1 bg-[#111111] text-white text-[11px] font-black uppercase tracking-wider rounded-full shadow-xs">
+                  <span className="px-3 py-1 bg-shop text-white text-[11px] font-black uppercase tracking-wider rounded-full shadow-xs">
                     Today
                   </span>
                   <span className="text-sm sm:text-base font-black text-[#111111]">
                     {new Date().toLocaleDateString('en-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
                   </span>
                   {clockString && (
-                    <span className="text-xs font-mono font-bold text-[#111111] bg-white px-2.5 py-0.5 rounded-lg border border-[#111111]/30 shadow-xs">
+                    <span className="text-xs font-mono font-bold text-[#111111] bg-white px-2.5 py-0.5 rounded-lg border border-shop/30 shadow-xs">
                       {clockString}
                     </span>
                   )}
@@ -422,7 +422,7 @@ export default function Attendance({ role = 'admin' }: AttendanceProps) {
                       id="active-staff-select"
                       value={selectedStaffId}
                       onChange={(e) => setSelectedStaffId(e.target.value)}
-                      className="bg-white border border-[#111111]/30 rounded-xl px-3 py-1.5 text-xs font-bold text-gray-900 focus:outline-none focus:border-[#111111] shadow-2xs"
+                      className="bg-white border border-shop/30 rounded-xl px-3 py-1.5 text-xs font-bold text-gray-900 focus:outline-none focus:border-shop shadow-2xs"
                     >
                       {staff.map((s) => (
                         <option key={s.id} value={s.id}>
@@ -438,7 +438,7 @@ export default function Attendance({ role = 'admin' }: AttendanceProps) {
               {selectedStaffId && (
                 <div className="flex flex-wrap items-center gap-3">
                   {/* Status Buttons */}
-                  <div className="inline-flex items-center gap-1 p-1 bg-white rounded-xl border border-[#111111]/30 shadow-2xs">
+                  <div className="inline-flex items-center gap-1 p-1 bg-white rounded-xl border border-shop/30 shadow-2xs">
                     <button
                       onClick={() => markStatus(selectedStaffId, 'present')}
                       className={`px-3 py-1.5 rounded-lg font-bold text-xs transition-colors cursor-pointer ${
@@ -488,7 +488,7 @@ export default function Attendance({ role = 'admin' }: AttendanceProps) {
                       className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold text-xs transition-all cursor-pointer ${
                         clockMap[selectedStaffId]?.clock_in
                           ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
-                          : 'bg-[#111111] text-white hover:bg-black shadow-xs'
+                          : 'bg-shop text-white hover:bg-black shadow-xs'
                       }`}
                     >
                       <LogIn size={14} />
@@ -501,7 +501,7 @@ export default function Attendance({ role = 'admin' }: AttendanceProps) {
                       className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold text-xs transition-all cursor-pointer ${
                         clockMap[selectedStaffId]?.clock_out
                           ? 'bg-purple-100 text-purple-800 border border-purple-300'
-                          : 'bg-[#111111] text-white hover:bg-[#D9008F] shadow-xs'
+                          : 'bg-shop text-white hover:bg-[#D9008F] shadow-xs'
                       }`}
                     >
                       <LogOut size={14} />
@@ -516,7 +516,7 @@ export default function Attendance({ role = 'admin' }: AttendanceProps) {
 
             {/* Status Summary Banner */}
             {selectedStaffId && attendanceMap[selectedStaffId] && (
-              <div className="mt-4 pt-3 border-t border-[#111111]/15 flex items-center gap-2 text-xs font-bold text-emerald-800">
+              <div className="mt-4 pt-3 border-t border-shop/15 flex items-center gap-2 text-xs font-bold text-emerald-800">
                 <CheckCircle2 size={16} className="text-emerald-600 shrink-0" />
                 <span>
                   Marked as <span className="uppercase font-black">{attendanceMap[selectedStaffId].replace('_', ' ')}</span> for {selectedDate === new Date().toISOString().split('T')[0] ? 'today' : selectedDate}
@@ -528,7 +528,7 @@ export default function Attendance({ role = 'admin' }: AttendanceProps) {
           </div>
 
           {/* Attendance Date Filter Bar */}
-          <div className="bg-white rounded-2xl p-4 border border-[#111111]/15 shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div className="bg-white rounded-2xl p-4 border border-shop/15 shadow-sm flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <Calendar size={18} className="text-[#111111]" />
               <span className="text-xs font-bold uppercase tracking-wider text-gray-700">Roster Date:</span>
@@ -536,7 +536,7 @@ export default function Attendance({ role = 'admin' }: AttendanceProps) {
                 type="date"
                 value={selectedDate}
                 onChange={(e) => setSelectedDate(e.target.value)}
-                className="bg-[#FAFAF7] border border-[#111111]/30 rounded-xl px-3 py-1.5 text-xs font-bold text-gray-900 focus:outline-none focus:border-[#111111]"
+                className="bg-[#FAFAF7] border border-shop/30 rounded-xl px-3 py-1.5 text-xs font-bold text-gray-900 focus:outline-none focus:border-shop"
               />
             </div>
             <p className="text-xs text-gray-500 font-semibold">
@@ -544,11 +544,11 @@ export default function Attendance({ role = 'admin' }: AttendanceProps) {
             </p>
           </div>
 
-          <div className="bg-white rounded-2xl border border-[#111111]/20 shadow-sm overflow-hidden">
+          <div className="bg-white rounded-2xl border border-shop/20 shadow-sm overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="bg-[#FAFAF7] text-[#111111] border-b border-[#111111]/20 uppercase tracking-wider font-black text-[11px]">
+                  <tr className="bg-[#FAFAF7] text-[#111111] border-b border-shop/20 uppercase tracking-wider font-black text-[11px]">
                     <th className="py-3.5 px-4">Staff Member</th>
                     <th className="py-3.5 px-4">Role</th>
                     <th className="py-3.5 px-4 text-center">Status</th>
@@ -661,7 +661,7 @@ export default function Attendance({ role = 'admin' }: AttendanceProps) {
       {/* ── TAB: STAFF DIRECTORY ── */}
       {tab === 'staff' && (
         <div className="space-y-4">
-          <div className="flex justify-between items-center bg-white rounded-2xl p-4 border border-[#111111]/15 shadow-sm">
+          <div className="flex justify-between items-center bg-white rounded-2xl p-4 border border-shop/15 shadow-sm">
             <p className="text-xs font-semibold text-gray-500">
               Manage employees, tailoring staff, and base pay rates
             </p>
@@ -671,7 +671,7 @@ export default function Attendance({ role = 'admin' }: AttendanceProps) {
                 setForm({ name: '', role: '', phone: '', base_salary: '' })
                 setShowModal(true)
               }}
-              className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#111111] hover:bg-[#000000] text-white rounded-xl text-xs font-bold transition-colors shadow-sm cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 bg-shop hover:bg-[#000000] text-white rounded-xl text-xs font-bold transition-colors shadow-sm cursor-pointer"
             >
               <Plus size={14} /> Add Staff Member
             </button>
@@ -679,7 +679,7 @@ export default function Attendance({ role = 'admin' }: AttendanceProps) {
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {staff.map((s, idx) => (
-              <div key={s.id} className="bg-white rounded-2xl p-4 border border-[#111111]/20 shadow-sm flex flex-col justify-between">
+              <div key={s.id} className="bg-white rounded-2xl p-4 border border-shop/20 shadow-sm flex flex-col justify-between">
                 <div>
                   <div className="flex items-start justify-between">
                     <div>
@@ -740,7 +740,7 @@ export default function Attendance({ role = 'admin' }: AttendanceProps) {
       {/* ── TAB: MONTHLY REPORT ── */}
       {tab === 'report' && (
         <div className="space-y-4">
-          <div className="bg-white rounded-2xl p-4 border border-[#111111]/15 shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div className="bg-white rounded-2xl p-4 border border-shop/15 shadow-sm flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-3">
               <div className="flex items-center gap-2">
                 <span className="text-xs font-bold text-gray-700">From:</span>
@@ -748,7 +748,7 @@ export default function Attendance({ role = 'admin' }: AttendanceProps) {
                   type="date"
                   value={filterFrom}
                   onChange={(e) => setFilterFrom(e.target.value)}
-                  className="bg-[#FAFAF7] border border-[#111111]/30 rounded-xl px-3 py-1.5 text-xs font-bold text-gray-900 focus:outline-none"
+                  className="bg-[#FAFAF7] border border-shop/30 rounded-xl px-3 py-1.5 text-xs font-bold text-gray-900 focus:outline-none"
                 />
               </div>
               <div className="flex items-center gap-2">
@@ -757,7 +757,7 @@ export default function Attendance({ role = 'admin' }: AttendanceProps) {
                   type="date"
                   value={filterTo}
                   onChange={(e) => setFilterTo(e.target.value)}
-                  className="bg-[#FAFAF7] border border-[#111111]/30 rounded-xl px-3 py-1.5 text-xs font-bold text-gray-900 focus:outline-none"
+                  className="bg-[#FAFAF7] border border-shop/30 rounded-xl px-3 py-1.5 text-xs font-bold text-gray-900 focus:outline-none"
                 />
               </div>
               <button
@@ -770,17 +770,17 @@ export default function Attendance({ role = 'admin' }: AttendanceProps) {
 
             <button
               onClick={exportReportCSV}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#111111] hover:bg-[#000000] text-white rounded-xl text-xs font-bold transition-colors shadow-sm cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-shop hover:bg-[#000000] text-white rounded-xl text-xs font-bold transition-colors shadow-sm cursor-pointer"
             >
               <Download size={14} /> Export CSV
             </button>
           </div>
 
-          <div className="bg-white rounded-2xl border border-[#111111]/20 shadow-sm overflow-hidden">
+          <div className="bg-white rounded-2xl border border-shop/20 shadow-sm overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="bg-[#FAFAF7] text-[#111111] border-b border-[#111111]/20 uppercase tracking-wider font-black text-[11px]">
+                  <tr className="bg-[#FAFAF7] text-[#111111] border-b border-shop/20 uppercase tracking-wider font-black text-[11px]">
                     <th className="py-3.5 px-4">Staff Member</th>
                     <th className="py-3.5 px-4">Role</th>
                     <th className="py-3.5 px-4 text-center text-emerald-700">Present Days</th>
@@ -818,7 +818,7 @@ export default function Attendance({ role = 'admin' }: AttendanceProps) {
       {/* ── MODAL: ADD / EDIT STAFF ── */}
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-          <div className="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl border border-[#111111]/30 animate-in fade-in zoom-in-95">
+          <div className="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl border border-shop/30 animate-in fade-in zoom-in-95">
             <div className="flex items-center justify-between pb-3 border-b border-gray-100">
               <h3 className="font-black text-gray-900 text-lg">
                 {editingStaff ? 'Edit Staff Member' : 'Add New Staff Member'}
@@ -842,7 +842,7 @@ export default function Attendance({ role = 'admin' }: AttendanceProps) {
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
                   placeholder="e.g. Priya S"
-                  className="w-full bg-[#FAFAF7] border border-[#111111]/30 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-gray-900 focus:outline-none focus:border-[#111111]"
+                  className="w-full bg-[#FAFAF7] border border-shop/30 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-gray-900 focus:outline-none focus:border-shop"
                 />
               </div>
 
@@ -856,7 +856,7 @@ export default function Attendance({ role = 'admin' }: AttendanceProps) {
                   value={form.role}
                   onChange={(e) => setForm({ ...form, role: e.target.value })}
                   placeholder="e.g. Senior Tailor / Aari Specialist"
-                  className="w-full bg-[#FAFAF7] border border-[#111111]/30 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-gray-900 focus:outline-none focus:border-[#111111]"
+                  className="w-full bg-[#FAFAF7] border border-shop/30 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-gray-900 focus:outline-none focus:border-shop"
                 />
               </div>
 
@@ -869,7 +869,7 @@ export default function Attendance({ role = 'admin' }: AttendanceProps) {
                   value={form.phone}
                   onChange={(e) => setForm({ ...form, phone: e.target.value })}
                   placeholder="e.g. 9876543210"
-                  className="w-full bg-[#FAFAF7] border border-[#111111]/30 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-gray-900 focus:outline-none focus:border-[#111111]"
+                  className="w-full bg-[#FAFAF7] border border-shop/30 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-gray-900 focus:outline-none focus:border-shop"
                 />
               </div>
 
@@ -882,7 +882,7 @@ export default function Attendance({ role = 'admin' }: AttendanceProps) {
                   value={form.base_salary}
                   onChange={(e) => setForm({ ...form, base_salary: e.target.value })}
                   placeholder="e.g. 18000"
-                  className="w-full bg-[#FAFAF7] border border-[#111111]/30 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-gray-900 focus:outline-none focus:border-[#111111]"
+                  className="w-full bg-[#FAFAF7] border border-shop/30 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-gray-900 focus:outline-none focus:border-shop"
                 />
               </div>
 
@@ -897,7 +897,7 @@ export default function Attendance({ role = 'admin' }: AttendanceProps) {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-5 py-2 rounded-xl text-xs font-bold bg-[#111111] hover:bg-[#000000] text-white transition-colors cursor-pointer shadow-sm disabled:opacity-60"
+                  className="px-5 py-2 rounded-xl text-xs font-bold bg-shop hover:bg-[#000000] text-white transition-colors cursor-pointer shadow-sm disabled:opacity-60"
                 >
                   {submitting ? 'Saving...' : editingStaff ? 'Update Staff' : 'Add Staff'}
                 </button>

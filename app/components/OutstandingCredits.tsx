@@ -368,8 +368,8 @@ export default function OutstandingCredits({
       icon: IndianRupee,
       textColor: "text-[#111111]",
       bgColor: "bg-[#F5EFE0]/70",
-      borderColor: "border-[#111111]/20",
-      iconBg: "bg-[#111111]/10 text-[#111111]",
+      borderColor: "border-shop/20",
+      iconBg: "bg-shop/10 text-[#111111]",
     },
     {
       label: "TOTAL CREDIT BILLED",
@@ -416,7 +416,7 @@ export default function OutstandingCredits({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="flex items-center gap-2.5 text-[26px] font-black text-[#111111] tracking-tight leading-tight">
-            <span className="w-1.5 h-7 rounded-full bg-[#111111] flex-shrink-0 inline-block" />
+            <span className="w-1.5 h-7 rounded-full bg-shop flex-shrink-0 inline-block" />
             <span>Outstanding Credits</span>
           </h2>
           <p className="text-sm font-medium text-gray-500 leading-snug mt-1">
@@ -426,7 +426,7 @@ export default function OutstandingCredits({
         {onOrdersUpdated && (
           <button
             onClick={() => onOrdersUpdated()}
-            className="self-start sm:self-auto text-xs font-bold text-[#111111] hover:text-white bg-[#111111]/10 hover:bg-[#111111] border border-[#111111]/30 px-3 py-2 rounded-xl transition-all cursor-pointer inline-flex items-center gap-1.5 shadow-xs"
+            className="self-start sm:self-auto text-xs font-bold text-[#111111] hover:text-white bg-shop/10 hover:bg-shop border border-shop/30 px-3 py-2 rounded-xl transition-all cursor-pointer inline-flex items-center gap-1.5 shadow-xs"
           >
             <RefreshCw className="w-3.5 h-3.5" /> Refresh Credits
           </button>
@@ -476,11 +476,11 @@ export default function OutstandingCredits({
               }`}
             >
               <span>OUTSTANDING</span>
-              <span className="ml-1.5 px-2 py-0.5 rounded-full text-xs font-bold bg-[#111111]/10 text-[#111111]">
+              <span className="ml-1.5 px-2 py-0.5 rounded-full text-xs font-bold bg-shop/10 text-[#111111]">
                 {filteredOutstanding.length}
               </span>
               {activeTab === "outstanding" && (
-                <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#111111] rounded-full" />
+                <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-shop rounded-full" />
               )}
             </button>
 
@@ -496,7 +496,7 @@ export default function OutstandingCredits({
                 {filteredHistory.length}
               </span>
               {activeTab === "history" && (
-                <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#111111] rounded-full" />
+                <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-shop rounded-full" />
               )}
             </button>
           </div>
@@ -509,7 +509,7 @@ export default function OutstandingCredits({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search invoice #, customer name, phone..."
-              className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-gray-200 bg-gray-50/50 text-xs font-semibold text-gray-900 focus:bg-white focus:border-[#111111] focus:ring-1 focus:ring-[#111111] focus:outline-none transition-all"
+              className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-gray-200 bg-gray-50/50 text-xs font-semibold text-gray-900 focus:bg-white focus:border-shop focus:ring-1 focus:ring-shop focus:outline-none transition-all"
             />
           </div>
         </div>
@@ -546,7 +546,7 @@ export default function OutstandingCredits({
                 onClick={() => applyDatePreset(val)}
                 className={`text-xs font-bold px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
                   datePreset === val
-                    ? "bg-[#111111] text-white shadow-xs"
+                    ? "bg-shop text-white shadow-xs"
                     : "bg-gray-100 text-gray-700 hover:bg-gray-200"
                 }`}
               >
@@ -564,7 +564,7 @@ export default function OutstandingCredits({
                     setFromDate(e.target.value);
                     setDatePreset("custom");
                   }}
-                  className="h-8 px-2.5 text-xs font-semibold rounded-lg border border-gray-200 bg-white focus:border-[#111111] focus:outline-none"
+                  className="h-8 px-2.5 text-xs font-semibold rounded-lg border border-gray-200 bg-white focus:border-shop focus:outline-none"
                 />
               </div>
               <div className="flex items-center gap-1.5">
@@ -576,7 +576,7 @@ export default function OutstandingCredits({
                     setToDate(e.target.value);
                     setDatePreset("custom");
                   }}
-                  className="h-8 px-2.5 text-xs font-semibold rounded-lg border border-gray-200 bg-white focus:border-[#111111] focus:outline-none"
+                  className="h-8 px-2.5 text-xs font-semibold rounded-lg border border-gray-200 bg-white focus:border-shop focus:outline-none"
                 />
               </div>
             </div>
@@ -698,7 +698,7 @@ export default function OutstandingCredits({
                           type="button"
                           onClick={() => void handleMarkAsPaid(order)}
                           disabled={Boolean(settlingId && (settlingId === order.id || settlingId === order.invoiceNo || settlingId === order.invoice_no))}
-                          className="bg-[#111111] hover:bg-[#B8893E] text-white font-bold px-3 py-1.5 rounded-lg transition-colors text-xs shadow-sm inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 shrink-0"
+                          className="bg-shop hover:bg-[#B8893E] text-white font-bold px-3 py-1.5 rounded-lg transition-colors text-xs shadow-sm inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 shrink-0"
                         >
                           <CheckCircle2 className="w-3.5 h-3.5" />
                           <span>{settlingId && (settlingId === order.id || settlingId === order.invoiceNo || settlingId === order.invoice_no) ? "Saving..." : "Mark as Paid"}</span>
@@ -751,7 +751,7 @@ export default function OutstandingCredits({
                                     ? "bg-rose-50 text-rose-700 border-rose-300"
                                     : isDueToday
                                     ? "bg-amber-50 text-amber-800 border-amber-300"
-                                    : "bg-gray-50 text-gray-700 border-gray-200 focus:border-[#111111]"
+                                    : "bg-gray-50 text-gray-700 border-gray-200 focus:border-shop"
                                 }`}
                               />
                               {(isOverdue || isDueToday) && (
@@ -816,7 +816,7 @@ export default function OutstandingCredits({
                                 type="button"
                                 onClick={() => void handleMarkAsPaid(order)}
                                 disabled={Boolean(settlingId && (settlingId === order.id || settlingId === order.invoiceNo || settlingId === order.invoice_no))}
-                                className="ml-1 bg-[#111111] hover:bg-[#B8893E] text-white font-bold px-3 py-1.5 rounded-lg transition-colors text-xs shadow-sm inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                                className="ml-1 bg-shop hover:bg-[#B8893E] text-white font-bold px-3 py-1.5 rounded-lg transition-colors text-xs shadow-sm inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                               >
                                 <CheckCircle2 className="w-3.5 h-3.5" />
                                 <span>{settlingId && (settlingId === order.id || settlingId === order.invoiceNo || settlingId === order.invoice_no) ? "Saving..." : "Mark as Paid"}</span>

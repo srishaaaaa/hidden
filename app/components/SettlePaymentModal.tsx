@@ -63,7 +63,7 @@ export default function SettlePaymentModal({ open, title, balance, order, busy, 
             <div className="flex items-center gap-2">
               <h1 className="text-xl sm:text-2xl font-black text-black tracking-tight">Bill Generated</h1>
               {bt && (
-                <span className={`text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded ${bt.gstAmount > 0 ? "bg-[#111111]/10 text-[#111111]" : "bg-black/5 text-[#111827]"}`}>
+                <span className={`text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded ${bt.gstAmount > 0 ? "bg-shop/10 text-[#111111]" : "bg-black/5 text-[#111827]"}`}>
                   {bt.gstAmount > 0 ? "GST" : "Non-GST"}
                 </span>
               )}
@@ -124,7 +124,7 @@ export default function SettlePaymentModal({ open, title, balance, order, busy, 
         </div>
 
         {/* Collect payment */}
-        <div className="rounded-xl p-4 sm:p-5 border border-[#111111]/30 bg-[#111111]/5 space-y-3">
+        <div className="rounded-xl p-4 sm:p-5 border border-shop/30 bg-shop/5 space-y-3">
           <div className="text-[10px] font-extrabold text-gray-500 uppercase tracking-widest">
             How is the customer paying {money(balance)}?
           </div>
@@ -134,7 +134,7 @@ export default function SettlePaymentModal({ open, title, balance, order, busy, 
                 key={m}
                 onClick={() => setMode(m)}
                 className={`py-2.5 rounded-lg text-xs font-black border cursor-pointer ${
-                  mode === m ? "bg-[#111111] text-white border-[#111111]" : "bg-white text-gray-700 border-gray-200"
+                  mode === m ? "bg-shop text-white border-shop" : "bg-white text-gray-700 border-gray-200"
                 }`}
               >
                 {m === "GPAY" ? "GPay" : m === "CASH" ? "Cash" : "Split"}
@@ -187,7 +187,7 @@ export default function SettlePaymentModal({ open, title, balance, order, busy, 
             <button
               disabled={!splitOk || busy}
               onClick={() => onConfirm({ mode, cash: cashN, gpay: gpayN })}
-              className="bg-[#111111] hover:bg-[#000000] text-white py-2.5 px-3 rounded-lg font-bold text-[10px] uppercase tracking-wider disabled:opacity-40 cursor-pointer"
+              className="bg-shop hover:bg-[#000000] text-white py-2.5 px-3 rounded-lg font-bold text-[10px] uppercase tracking-wider disabled:opacity-40 cursor-pointer"
             >
               {busy ? "Saving…" : "Confirm Payment"}
             </button>

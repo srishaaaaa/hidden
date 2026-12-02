@@ -7,6 +7,7 @@
   --shop-tint-rgb: 250 250 247;
   --shop-deep-rgb: 17 17 17;
   --shop-on-card: #FFFFFF;
+  --shop-hex: #111111;
 
   --primary: #111111;
   --secondary: #111111;
@@ -79,6 +80,7 @@ input[type="number"] {
 }
 
 @theme inline {
+  --color-shop: var(--shop-hex);
   --font-serif: var(--font-display), Georgia, "Times New Roman", serif;
 }
 

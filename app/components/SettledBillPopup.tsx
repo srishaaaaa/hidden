@@ -48,7 +48,7 @@ export default function SettledBillPopup({ order, onClose, onView, onPrint }: Pr
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-xl sm:text-2xl font-black text-black tracking-tight">Bill Generated</h1>
-              <span className={`text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded ${isGst ? "bg-[#111111]/10 text-[#111111]" : "bg-black/5 text-[#111827]"}`}>
+              <span className={`text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded ${isGst ? "bg-shop/10 text-[#111111]" : "bg-black/5 text-[#111827]"}`}>
                 {isGst ? "GST" : "Non-GST"}
               </span>
             </div>

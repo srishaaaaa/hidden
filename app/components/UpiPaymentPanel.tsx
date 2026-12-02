@@ -129,7 +129,7 @@ export default function UpiPaymentPanel({
         <select
           value={upiVia}
           onChange={e => onUpiViaChange(e.target.value as UpiVia)}
-          className="w-full cursor-pointer rounded-lg border border-black/15 bg-white px-3 py-2.5 text-sm font-semibold text-black outline-none focus:border-[#111111]"
+          className="w-full cursor-pointer rounded-lg border border-black/15 bg-white px-3 py-2.5 text-sm font-semibold text-black outline-none focus:border-shop"
         >
           {UPI_VIA_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
         </select>

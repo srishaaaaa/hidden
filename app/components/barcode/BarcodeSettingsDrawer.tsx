@@ -91,7 +91,7 @@ export const BarcodeSettingsDrawer: React.FC<BarcodeSettingsDrawerProps> = ({
           <div className="absolute inset-0" onClick={onClose} />
           <div className="relative z-10 w-full max-w-sm bg-white h-[100dvh] max-h-[100dvh] shadow-2xl flex flex-col border-l border-gray-200 animate-in slide-in-from-right duration-200">
             {/* Header */}
-            <div className="flex items-center justify-between px-5 py-4 border-b border-[#C9A063]/40 bg-gradient-to-r from-[#111111] to-[#5E0B2B] text-white shrink-0">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-[#C9A063]/40 bg-gradient-to-r from-shop to-[#5E0B2B] text-white shrink-0">
             <h3 className="text-lg font-serif font-semibold tracking-normal text-white">Barcode Settings</h3>
             <button
               type="button"
@@ -166,7 +166,7 @@ export const BarcodeSettingsDrawer: React.FC<BarcodeSettingsDrawerProps> = ({
                     </label>
                     {size.isCustom && (
                       <div className="flex items-center gap-1.5 shrink-0">
-                        <span className="text-[9px] font-semibold uppercase tracking-[0.08em] bg-[#111111] text-white px-1.5 py-0.5 rounded">
+                        <span className="text-[9px] font-semibold uppercase tracking-[0.08em] bg-shop text-white px-1.5 py-0.5 rounded">
                           Custom
                         </span>
                         <button
@@ -249,7 +249,7 @@ export const BarcodeSettingsDrawer: React.FC<BarcodeSettingsDrawerProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="w-full py-2.5 rounded-xl bg-[#111111] text-white border border-[#111111] font-semibold text-xs uppercase tracking-[0.08em] hover:bg-[#000000] transition-all flex items-center justify-center gap-2 cursor-pointer shadow-md"
+              className="w-full py-2.5 rounded-xl bg-shop text-white border border-shop font-semibold text-xs uppercase tracking-[0.08em] hover:bg-[#000000] transition-all flex items-center justify-center gap-2 cursor-pointer shadow-md"
             >
               <Check size={14} /> Done
             </button>
