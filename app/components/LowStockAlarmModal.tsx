@@ -14,32 +14,42 @@ export interface LowStockAlarmItem {
 interface LowStockAlarmModalProps {
   items: LowStockAlarmItem[]
   onAcknowledge: () => void
+  /** Start with the alarm sound on (false = silent pop-up only) */
+  soundDefault?: boolean
+  /** Seconds between beeps */
+  repeatSeconds?: number
 }
 
-export default function LowStockAlarmModal({ items, onAcknowledge }: LowStockAlarmModalProps) {
-  const [soundEnabled, setSoundEnabled] = useState(true)
+export default function LowStockAlarmModal({ items, onAcknowledge, soundDefault = true, repeatSeconds = 5 }: LowStockAlarmModalProps) {
+  const [soundEnabled, setSoundEnabled] = useState(soundDefault)
   const audioRef = useRef<HTMLAudioElement | null>(null)
 
   useEffect(() => {
+    let timer: ReturnType<typeof setInterval> | null = null
     if (items.length > 0 && soundEnabled) {
       try {
         const audio = new Audio('/alarm-buzzer.wav')
-        audio.loop = true
         audioRef.current = audio
-        audio.play().catch(() => {
-          // Autoplay blocked by browser policy until interaction
-        })
+        const beep = () => {
+          audio.currentTime = 0
+          audio.play().catch(() => {
+            // Autoplay blocked by browser policy until interaction
+          })
+        }
+        beep()
+        timer = setInterval(beep, Math.max(2, repeatSeconds) * 1000)
       } catch {
         // ignore audio failure
       }
     }
     return () => {
+      if (timer) clearInterval(timer)
       if (audioRef.current) {
         audioRef.current.pause()
         audioRef.current = null
       }
     }
-  }, [items.length, soundEnabled])
+  }, [items.length, soundEnabled, repeatSeconds])
 
   const handleSilence = () => {
     if (audioRef.current) {

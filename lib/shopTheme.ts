@@ -87,10 +87,23 @@ const toHex = ({ r, g, b }: Rgb) =>
 
 export const resolveCardSoftHex = (): string => toHex(mixWhite(toRgb(readCachedCardColor()), 0.85))
 
-export const CARD_COLOR_PRESETS = [
-  '#111111', // Black (default)
-  '#B8893E', // Gold
-  '#0F172A', // Midnight navy
-  '#6B1D3A', // Burgundy
-  '#0F5132', // Emerald
-]
+export const NAMED_COLOR_PRESETS: { name: string; hex: string }[] = [
+  { name: 'Onyx Black', hex: '#111111' },
+  { name: 'Antique Gold', hex: '#B8893E' },
+  { name: 'Charcoal', hex: '#2B2B2B' },
+  { name: 'Midnight Navy', hex: '#0F172A' },
+  { name: 'Burgundy', hex: '#6B1D3A' },
+  { name: 'Ruby Rose', hex: '#A4164E' },
+  { name: 'Emerald', hex: '#0F5132' },
+  { name: 'Royal Purple', hex: '#5B2A91' },
+  { name: 'Peacock Blue', hex: '#0E6377' },
+];
+
+export const CARD_COLOR_PRESETS = NAMED_COLOR_PRESETS.map((c) => c.hex);
+
+/** Darken (amount 0-1 towards black) or lighten (negative amount towards white) a hex colour. */
+export const shadeHex = (hex: string, amount: number): string => {
+  const { r, g, b } = toRgb(hex);
+  const f = (n: number) => Math.round(amount >= 0 ? n * (1 - amount) : n + (255 - n) * -amount);
+  return toHex({ r: f(r), g: f(g), b: f(b) });
+};

@@ -14,6 +14,19 @@ function serialize<T>(data: T): T {
 }
 
 export async function verifyPasscode(enteredPasscode: string): Promise<{ success: boolean; role?: 'staff' | 'admin' }> {
+  // Passcodes live (hashed) in the database and can be changed in Settings. If the database can't be
+  // reached, fall back to the ADMIN_PASSCODE / STAFF_PASSCODE environment values below.
+  if (isSupabaseConfigured) {
+    try {
+      const { data, error } = await supabase.rpc('verify_passcode', { p_code: (enteredPasscode || '').replace(/\s/g, '') });
+      if (!error) {
+        if (data === 'admin' || data === 'staff') return { success: true, role: data };
+        return { success: false };
+      }
+    } catch {
+      // fall through to the environment passcodes
+    }
+  }
   const adminPasscode = process.env.ADMIN_PASSCODE || "admin123";
   const staffPasscode = process.env.STAFF_PASSCODE || process.env.NEXT_PUBLIC_STAFF_PASSCODE || "staff123";
 
@@ -27,6 +40,31 @@ export async function verifyPasscode(enteredPasscode: string): Promise<{ success
   }
 
   return { success: false };
+}
+
+export async function changePasscode(
+  target: 'admin' | 'staff',
+  newPasscode: string,
+  currentAdminPasscode: string,
+): Promise<{ success: boolean; error?: string }> {
+  if (!isSupabaseConfigured) return { success: false, error: 'Database not connected' };
+  const clean = (v: string) => (v || '').replace(/\s/g, '');
+  try {
+    const { error } = await supabase.rpc('change_passcode', {
+      p_target: target,
+      p_new: newPasscode || '',
+      p_admin_current: clean(currentAdminPasscode),
+    });
+    if (error) {
+      if (/function .*change_passcode|schema cache/i.test(error.message)) {
+        return { success: false, error: 'Passcode storage is not set up yet. Run supabase_settings_extras.sql in Supabase.' };
+      }
+      return { success: false, error: error.message };
+    }
+    return { success: true };
+  } catch (err: any) {
+    return { success: false, error: err?.message || 'Could not change the passcode' };
+  }
 }
 
 // Categories
@@ -482,6 +520,14 @@ export async function saveStoreSettings(settings: {
   upiPayeeName?: string;
   gpayNumber?: string;
   upiMessage?: string;
+  upiQrMinutes?: number;
+  billGst?: boolean;
+  billTaxMode?: 'exclusive' | 'inclusive';
+  billGstRate?: number;
+  lowStockAlarm?: boolean;
+  lowStockSound?: boolean;
+  lowStockDefaultLimit?: number;
+  lowStockRepeatSeconds?: number;
 }) {
   if (!isSupabaseConfigured) return { success: false, error: 'Database not connected' };
   try {
@@ -500,6 +546,14 @@ export async function saveStoreSettings(settings: {
       upi_payee_name: (settings.upiPayeeName || '').trim(),
       gpay_number: (settings.gpayNumber || '').trim(),
       upi_message: settings.upiMessage || null,
+      upi_qr_minutes: Math.min(60, Math.max(1, Math.round(Number(settings.upiQrMinutes) || 5))),
+      bill_default_gst: !!settings.billGst,
+      bill_default_tax_mode: settings.billTaxMode === 'exclusive' ? 'exclusive' : 'inclusive',
+      bill_default_gst_rate: Math.min(100, Math.max(0, Number(settings.billGstRate) || 0)),
+      low_stock_alarm: settings.lowStockAlarm !== false,
+      low_stock_sound: settings.lowStockSound !== false,
+      low_stock_default_limit: Math.max(0, Math.round(Number(settings.lowStockDefaultLimit) || 0)),
+      low_stock_repeat_seconds: Math.min(60, Math.max(2, Math.round(Number(settings.lowStockRepeatSeconds) || 5))),
       updated_at: new Date().toISOString(),
     };
 
