@@ -3372,22 +3372,23 @@ export default function POSBilling() {
       <div className="min-h-screen relative overflow-hidden font-sans bg-[#0F0F0F] text-white flex items-center">
         {/* Warm gold glow, top-left */}
         <div className="absolute -top-40 -left-40 w-[700px] h-[700px] rounded-full bg-[radial-gradient(closest-side,rgba(185,28,43,0.28),transparent)]" />
-        <div className="absolute bottom-[-30%] right-[-10%] w-[700px] h-[700px] rounded-full bg-[radial-gradient(closest-side,rgba(255,255,255,0.04),transparent)]" />
+        <div className="absolute bottom-[-30%] right-[-10%] w-[700px] h-[700px] rounded-full bg-[radial-gradient(closest-side,rgba(201,160,99,0.12),transparent)]" />
 
         <div className="relative z-10 w-full max-w-6xl mx-auto px-6 sm:px-10 py-12 grid lg:grid-cols-2 gap-12 lg:gap-8 items-center">
           {/* Left: brand message */}
           <div className="flex flex-col items-start">
-            <div className="w-24 h-24 rounded-[1.6rem] overflow-hidden bg-black ring-1 ring-white/10 shadow-[0_10px_40px_rgba(0,0,0,0.6)]">
+            <div className="w-24 h-24 rounded-[1.6rem] overflow-hidden bg-black ring-2 ring-[#C9A063]/70 shadow-[0_10px_40px_rgba(0,0,0,0.6),0_0_30px_rgba(201,160,99,0.25)]">
               <img src="/logo.png" alt="Hidden Label logo" className="block w-full h-full object-cover" />
             </div>
 
-            <div className="mt-8 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.06] border border-white/10">
+            <div className="mt-8 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.06] border border-[#C9A063]/40">
               <span className="w-1.5 h-1.5 rounded-full bg-[#DC2626] animate-pulse" />
               <span className="text-[10px] font-bold tracking-[0.15em] uppercase text-white/80">System Online</span>
             </div>
 
             <h2 className="mt-7 text-5xl sm:text-6xl font-extrabold leading-[1.05] tracking-tight bg-gradient-to-b from-white via-white to-[#8C8C8C] bg-clip-text text-transparent">
-              Next-Gen<br />POS Control.
+              Next-Gen<br />
+              <span className="bg-gradient-to-b from-[#F6E3B0] via-[#D9B56C] to-[#9A7230] bg-clip-text text-transparent">POS Control.</span>
             </h2>
             <p className="mt-7 max-w-md text-base leading-relaxed text-white/50">
               Seamlessly manage orders, analytics, and digital invoices for {BRAND_EN} through a unified, hyper-fast portal.
@@ -3397,17 +3398,18 @@ export default function POSBilling() {
           {/* Right: glass login card */}
           <div className="w-full flex justify-center lg:justify-end">
            <div className="w-full max-w-md flex flex-col items-center">
-            <div className="w-full rounded-[2rem] bg-gradient-to-b from-white/[0.08] to-white/[0.03] border border-white/10 backdrop-blur-xl px-8 pt-9 pb-9 sm:px-10 sm:pt-10 sm:pb-10 shadow-[0_30px_80px_rgba(0,0,0,0.55)]">
+            <div className="w-full rounded-[2rem] bg-gradient-to-b from-white/[0.08] to-white/[0.03] border border-[#C9A063]/30 backdrop-blur-xl relative overflow-hidden px-8 pt-9 pb-9 sm:px-10 sm:pt-10 sm:pb-10 shadow-[0_30px_80px_rgba(0,0,0,0.55)]">
+              <div className="absolute top-0 left-1/2 -translate-x-1/2 h-px w-2/3 bg-gradient-to-r from-transparent via-[#D9B56C] to-transparent" />
               <h1 className="text-2xl font-bold text-white">Welcome Back</h1>
               <p className="mt-1.5 text-sm text-white/45">Enter your secure passcode to access the terminal.</p>
 
               <form onSubmit={handleVerifyPasscode} className="mt-7 space-y-5">
                 <div className="space-y-2.5">
-                  <label className="text-[10px] font-bold text-white/55 uppercase tracking-[0.2em]">
+                  <label className="text-[10px] font-bold text-[#D9B56C]/80 uppercase tracking-[0.2em]">
                     Security Passcode
                   </label>
                   <div className="relative">
-                    <div className="absolute left-4 top-1/2 -translate-y-1/2 text-white/35">
+                    <div className="absolute left-4 top-1/2 -translate-y-1/2 text-[#C9A063]/80">
                       <Lock className="w-4 h-4" />
                     </div>
                     <input
@@ -3441,7 +3443,7 @@ export default function POSBilling() {
 
                 <button
                   type="submit"
-                  className="w-full py-4 rounded-xl bg-gradient-to-r from-[#B91C2B] via-[#C8212F] to-[#A11922] hover:brightness-110 active:scale-[0.98] text-white font-bold text-xs uppercase tracking-[0.25em] transition-all shadow-[0_12px_36px_rgba(185,28,43,0.45)] flex items-center justify-center gap-2.5 group cursor-pointer"
+                  className="w-full py-4 rounded-xl bg-gradient-to-r from-[#B91C2B] via-[#C8212F] to-[#A11922] hover:brightness-110 active:scale-[0.98] text-white font-bold text-xs uppercase tracking-[0.25em] transition-all border border-[#D9B56C]/60 shadow-[0_12px_36px_rgba(185,28,43,0.45)] flex items-center justify-center gap-2.5 group cursor-pointer"
                 >
                   Authenticate
                   <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
@@ -3449,7 +3451,7 @@ export default function POSBilling() {
               </form>
             </div>
 
-            <div className="mt-6 flex items-center justify-center gap-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-white/35">
+            <div className="mt-6 flex items-center justify-center gap-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#C9A063]/60">
               <ShieldCheck className="w-3.5 h-3.5" />
               End-to-end encrypted session
             </div>
