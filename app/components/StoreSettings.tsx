@@ -50,8 +50,8 @@ const toForm = (settings: any): FormState => ({
   instagramId: settings?.instagram_id || settings?.instagramId || DEFAULT_SHOP_PROFILE.instagramId,
   cardColor: settings?.card_color || settings?.cardColor || '#111111',
   upiId: settings?.upi_id ?? DEFAULT_SHOP_PROFILE.upiId,
-  upiPayeeName: settings?.upi_payee_name ?? DEFAULT_SHOP_PROFILE.upiPayeeName,
-  gpayNumber: settings?.gpay_number ?? DEFAULT_SHOP_PROFILE.gpayNumber,
+  upiPayeeName: settings?.upi_payee_name || settings?.name || DEFAULT_SHOP_PROFILE.name,
+  gpayNumber: settings?.gpay_number || settings?.phone || DEFAULT_SHOP_PROFILE.gpayNumber,
   upiMessage: settings?.upi_message || DEFAULT_UPI_MESSAGE,
 });
 
@@ -238,7 +238,7 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
 
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
         {/* SHOP PROFILE */}
-        <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+        <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm h-full">
           <SectionTitle icon={<Store size={18} />} title="Shop Profile" hint="Brand emblem, owner, and business title" />
           <div className="space-y-4">
             <div className="flex items-center gap-4 p-3.5 bg-gray-50/80 rounded-2xl border border-gray-100">
@@ -282,8 +282,51 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
           </div>
         </div>
 
+        {/* CONTACT DETAILS */}
+        <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm h-full">
+          <SectionTitle icon={<Phone size={18} />} title="Contact & Social" hint="Numbers, email and Instagram shown on bills" />
+          <div className="space-y-4">
+            <Field label="Primary Phone Number" error={errors.phone}>
+              <input type="tel" className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25" value={form.phone} onChange={e => set('phone', e.target.value)} placeholder="93616 84963" />
+            </Field>
+            <Field label="Shop Contact Number">
+              <input type="tel" className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25" value={form.shopContact} onChange={e => set('shopContact', e.target.value)} placeholder="+91 73391 84963" />
+            </Field>
+            <Field label="Email ID" error={errors.email}>
+              <input type="email" className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25" value={form.email} onChange={e => set('email', e.target.value)} placeholder="sureraina03@gmail.com" />
+            </Field>
+            <Field label="Instagram ID">
+              <div className="relative">
+                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400">
+                  <AtSign size={16} />
+                </span>
+                <input className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25 pl-9" value={form.instagramId} onChange={e => set('instagramId', e.target.value)} placeholder="hidde_nlabel" />
+              </div>
+              {form.instagramId.trim() && (
+                <a href={instagramLink} target="_blank" rel="noreferrer" className="mt-1.5 inline-block text-xs font-bold text-[#111111] hover:underline">
+                  {instagramLink}
+                </a>
+              )}
+            </Field>
+          </div>
+        </div>
+
+        {/* SHOP ADDRESS */}
+        <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm h-full flex flex-col">
+          <SectionTitle icon={<MapPin size={18} />} title="Shop Address" hint="Printed on invoices and receipts" />
+          <Field label="Shop Address" error={errors.address}>
+            <textarea rows={6} className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25 resize-none" value={form.address} onChange={e => set('address', e.target.value)} placeholder="No 14 Rajiv Gandhi Nagar, Mel Ayanambakkam, Chennai - 95" />
+          </Field>
+          <div className="mt-4 rounded-xl border border-gray-100 bg-gray-50/80 p-3.5 text-xs font-medium text-gray-600">
+            <p className="mb-1 text-[10px] font-bold uppercase tracking-wider text-gray-500">Preview on bill</p>
+            <p className="font-bold text-gray-900">{form.name}</p>
+            <p>{form.address}</p>
+            <p>{form.phone}{form.shopContact ? ' / ' + form.shopContact : ''}</p>
+          </div>
+        </div>
+
         {/* PREFERRED COLOUR THEME */}
-        <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm xl:col-span-2">
+        <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm h-full">
           <SectionTitle icon={<Palette size={18} />} title="Preferred Colour Theme" hint="Accent colour for buttons, borders and highlights across the app" />
           <div className="flex flex-wrap items-center gap-3">
             {CARD_COLOR_PRESETS.map(c => (
@@ -321,83 +364,6 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
           <p className="mt-3 text-xs font-medium text-gray-500">
             Pick a dark colour so white text stays readable. Press Save Settings to keep it.
           </p>
-        </div>
-
-        {/* CONTACT DETAILS */}
-        <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-          <SectionTitle icon={<Phone size={18} />} title="Contact Details" hint="Official contact numbers displayed on bills" />
-          <div className="space-y-4">
-            <Field label="Primary Phone Number" error={errors.phone}>
-              <input
-                type="tel"
-                className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25"
-                value={form.phone}
-                onChange={e => set('phone', e.target.value)}
-                placeholder="93616 84963"
-              />
-            </Field>
-
-            <Field label="Secondary / Shop Contact Number">
-              <input
-                type="tel"
-                className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25"
-                value={form.shopContact}
-                onChange={e => set('shopContact', e.target.value)}
-                placeholder="93616 84963"
-              />
-            </Field>
-
-            <Field label="Email Address" error={errors.email}>
-              <input
-                type="email"
-                className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25"
-                value={form.email}
-                onChange={e => set('email', e.target.value)}
-                placeholder="sureraina03@gmail.com"
-              />
-            </Field>
-          </div>
-        </div>
-
-        {/* SHOP LOCATION & SOCIAL */}
-        <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm xl:col-span-2">
-          <SectionTitle icon={<MapPin size={18} />} title="Shop Location & Social" hint="Physical address printed on invoices" />
-          <div className="space-y-4">
-            <Field label="Shop Address" error={errors.address}>
-              <textarea
-                rows={3}
-                className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25"
-                value={form.address}
-                onChange={e => set('address', e.target.value)}
-                placeholder="No 14 Rajiv Gandhi Nagar, Mel Ayanambakkam, Chennai - 95"
-              />
-            </Field>
-
-            <Field label="Instagram ID">
-              <div className="relative">
-                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400">
-                  <AtSign size={16} />
-                </span>
-                <input
-                  className="w-full pl-9 rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25"
-                  value={form.instagramId}
-                  onChange={e => set('instagramId', e.target.value)}
-                  placeholder="hidde_nlabel"
-                />
-              </div>
-            </Field>
-
-            {form.instagramId.trim() && (
-              <a
-                href={instagramLink}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#111111] hover:underline"
-              >
-                <span>Visit Instagram Profile: {instagramLink}</span>
-              </a>
-            )}
-          </div>
         </div>
 
         {/* UPI PAYMENTS */}
