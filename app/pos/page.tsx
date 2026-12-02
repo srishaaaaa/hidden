@@ -3395,12 +3395,13 @@ export default function POSBilling() {
           </div>
 
           {/* Right: glass login card */}
-          <div className="w-full flex flex-col items-center lg:items-end">
-            <div className="w-full max-w-md rounded-[2rem] bg-gradient-to-b from-white/[0.08] to-white/[0.03] border border-white/10 backdrop-blur-xl p-8 sm:p-10 shadow-[0_30px_80px_rgba(0,0,0,0.55)]">
+          <div className="w-full flex justify-center lg:justify-end">
+           <div className="w-full max-w-md flex flex-col items-center">
+            <div className="w-full rounded-[2rem] bg-gradient-to-b from-white/[0.08] to-white/[0.03] border border-white/10 backdrop-blur-xl px-8 pt-9 pb-9 sm:px-10 sm:pt-10 sm:pb-10 shadow-[0_30px_80px_rgba(0,0,0,0.55)]">
               <h1 className="text-2xl font-bold text-white">Welcome Back</h1>
               <p className="mt-1.5 text-sm text-white/45">Enter your secure passcode to access the terminal.</p>
 
-              <form onSubmit={handleVerifyPasscode} className="mt-8 space-y-5">
+              <form onSubmit={handleVerifyPasscode} className="mt-7 space-y-5">
                 <div className="space-y-2.5">
                   <label className="text-[10px] font-bold text-white/55 uppercase tracking-[0.2em]">
                     Security Passcode
@@ -3448,10 +3449,11 @@ export default function POSBilling() {
               </form>
             </div>
 
-            <div className="mt-5 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-white/35 lg:mr-14">
+            <div className="mt-6 flex items-center justify-center gap-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-white/35">
               <ShieldCheck className="w-3.5 h-3.5" />
               End-to-end encrypted session
             </div>
+           </div>
           </div>
         </div>
 
