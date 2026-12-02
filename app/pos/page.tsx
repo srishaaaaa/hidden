@@ -9814,7 +9814,7 @@ export default function POSBilling() {
         {/* STORE SETTINGS TAB */}
         {role === "admin" && activeTab === "store_settings" && (
           <div className="max-w-7xl mx-auto w-full pb-8">
-            <StoreSettings productsCount={catalog.length} />
+            <StoreSettings productsCount={catalog.length} lowStockNow={catalog.filter((p) => !p.id.startsWith("default-") && stockLimitOf(p) > 0 && (p.stockQuantity ?? 0) <= stockLimitOf(p)).map((p) => ({ name: p.name, stock: p.stockQuantity ?? 0, limit: stockLimitOf(p) }))} />
           </div>
         )}
 
@@ -9830,7 +9830,7 @@ export default function POSBilling() {
               >
                 <CloseIcon className="w-4 h-4" />
               </button>
-              <StoreSettings productsCount={catalog.length} />
+              <StoreSettings productsCount={catalog.length} lowStockNow={catalog.filter((p) => !p.id.startsWith("default-") && stockLimitOf(p) > 0 && (p.stockQuantity ?? 0) <= stockLimitOf(p)).map((p) => ({ name: p.name, stock: p.stockQuantity ?? 0, limit: stockLimitOf(p) }))} />
             </div>
           </div>
         )}

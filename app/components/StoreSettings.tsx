@@ -148,9 +148,11 @@ function UpiQrPreview({ upiId, payee, gpay, minutes }: { upiId: string; payee: s
 interface StoreSettingsProps {
   productsCount?: number;
   categoriesList?: { name: string; count: number }[];
+  /** Products currently at or below their low-stock limit (shown under the stock-alert settings) */
+  lowStockNow?: { name: string; stock: number; limit: number }[];
 }
 
-export default function StoreSettings({ productsCount = 221, categoriesList = [] }: StoreSettingsProps) {
+export default function StoreSettings({ productsCount = 221, categoriesList = [], lowStockNow = [] }: StoreSettingsProps) {
   const [settings, setSettings] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -395,6 +397,7 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
       )}
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+        <div className="flex flex-col gap-5">
         {/* SHOP PROFILE */}
         <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
           <SectionTitle icon={<Store size={18} />} title="Shop Profile" hint="Brand emblem, owner, and business title" />
@@ -430,7 +433,50 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
             </Field>
           </div>
         </div>
-
+        {/* SHOP ADDRESS */}
+        <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+          <SectionTitle icon={<MapPin size={18} />} title="Shop Address" hint="Printed on invoices, receipts, coupons and WhatsApp messages" />
+          <Field label="Shop Address" error={errors.address}>
+            <textarea rows={3} className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25 resize-y" value={form.address} onChange={e => set('address', e.target.value)} placeholder="No 14 Rajiv Gandhi Nagar, Mel Ayanambakkam, Chennai - 95" />
+          </Field>
+        </div>
+        {/* BILLING DEFAULTS */}
+        <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm flex-1">
+          <SectionTitle icon={<Receipt size={18} />} title="Billing defaults" hint="Every new bill starts with these. Staff can still change them on a single bill." />
+          <div className="space-y-5">
+            <div>
+              <span className="mb-2 block text-xs font-bold uppercase tracking-wider text-gray-800">Bill type</span>
+              <div className="flex gap-2 rounded-2xl border border-gray-200 bg-white p-1">
+                <button type="button" onClick={() => set('billGst', false)}
+                  className={`flex-1 rounded-xl px-4 py-3 text-xs font-black uppercase tracking-wider transition-colors cursor-pointer ${!form.billGst ? 'bg-shop text-white shadow' : 'text-black hover:bg-gray-50'}`}>Non-GST bill</button>
+                <button type="button" onClick={() => set('billGst', true)}
+                  className={`flex-1 rounded-xl px-4 py-3 text-xs font-black uppercase tracking-wider transition-colors cursor-pointer ${form.billGst ? 'bg-shop text-white shadow' : 'text-black hover:bg-gray-50'}`}>GST invoice</button>
+              </div>
+            </div>
+            <div className={form.billGst ? '' : 'opacity-50'}>
+              <span className="mb-2 block text-xs font-bold uppercase tracking-wider text-gray-800">GST is</span>
+              <div className="flex gap-2 rounded-2xl border border-gray-200 bg-white p-1">
+                <button type="button" onClick={() => set('billTaxMode', 'exclusive')}
+                  className={`flex-1 rounded-xl px-4 py-3 text-xs font-black uppercase tracking-wider transition-colors cursor-pointer ${form.billTaxMode === 'exclusive' ? 'bg-shop text-white shadow' : 'text-black hover:bg-gray-50'}`}>Exclusive (+GST)</button>
+                <button type="button" onClick={() => set('billTaxMode', 'inclusive')}
+                  className={`flex-1 rounded-xl px-4 py-3 text-xs font-black uppercase tracking-wider transition-colors cursor-pointer ${form.billTaxMode === 'inclusive' ? 'bg-shop text-white shadow' : 'text-black hover:bg-gray-50'}`}>Inclusive (tax incl.)</button>
+              </div>
+            </div>
+            <div className={form.billGst ? '' : 'opacity-50'}>
+              <Field label="GST rate (%)" error={errors.billGstRate}>
+                <input type="number" min={0} max={100} step="0.01" className="w-32 rounded-xl border border-gray-200 bg-[#F5EFE0]/70 px-4 py-3 text-sm font-medium text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25" value={form.billGstRate} onChange={e => set('billGstRate', e.target.value)} onWheel={e => e.currentTarget.blur()} />
+                <span className="mt-1.5 block text-xs font-medium text-gray-500">Split equally into CGST and SGST on the bill.</span>
+              </Field>
+            </div>
+            <p className="rounded-xl bg-gray-50 px-3.5 py-2.5 text-xs font-medium text-gray-600">
+              {form.billGst
+                ? `Every new bill will be a GST invoice at ${Number(form.billGstRate) || 0}%, ${form.billTaxMode === 'exclusive' ? 'with GST added on top' : 'with GST included in the price'}.`
+                : 'New bills start as non-GST bills. Staff can switch a single bill to GST at billing.'}
+            </p>
+          </div>
+        </div>
+        </div>
+        <div className="flex flex-col gap-5">
         {/* CONTACT DETAILS */}
         <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
           <SectionTitle icon={<Phone size={18} />} title="Contact Details" hint="Phone, email and Instagram shown on bills and messages" />
@@ -457,15 +503,65 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
             )}
           </div>
         </div>
-
-        {/* SHOP ADDRESS */}
-        <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm lg:col-span-2">
-          <SectionTitle icon={<MapPin size={18} />} title="Shop Address" hint="Printed on invoices, receipts, coupons and WhatsApp messages" />
-          <Field label="Shop Address" error={errors.address}>
-            <textarea rows={3} className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-medium text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25 resize-y" value={form.address} onChange={e => set('address', e.target.value)} placeholder="No 14 Rajiv Gandhi Nagar, Mel Ayanambakkam, Chennai - 95" />
-          </Field>
+        {/* INVENTORY STOCK ALERT */}
+        <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm flex-1 flex flex-col">
+          <SectionTitle icon={<Bell size={18} />} title="Inventory stock alert" hint="Each product's limit is its “Low Stock Alert” number in Inventory. Products without one never alert." />
+          <div className="flex flex-1 flex-col gap-4">
+            <div className="flex items-center justify-between gap-4 rounded-2xl border border-gray-100 bg-[#FAFAF7] p-4">
+              <div>
+                <p className="text-sm font-bold text-gray-900">Low-stock alarm</p>
+                <p className="text-xs font-medium text-gray-500">A pop-up on every screen when a product is at or below its alert limit. Acknowledging it keeps it quiet until another product runs low. Also shows the alert banner in Inventory.</p>
+              </div>
+                <button type="button" role="switch" aria-checked={form.lowStockAlarm} onClick={() => set('lowStockAlarm', !form.lowStockAlarm)}
+                  className={`relative h-7 w-12 shrink-0 rounded-full transition-colors cursor-pointer ${form.lowStockAlarm ? 'bg-shop' : 'bg-gray-300'}`}>
+                  <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all ${form.lowStockAlarm ? 'left-[22px]' : 'left-0.5'}`} />
+                </button>
+            </div>
+            <div className={`flex items-center justify-between gap-4 rounded-2xl border border-gray-100 bg-[#FAFAF7] p-4 ${form.lowStockAlarm ? '' : 'opacity-50'}`}>
+              <div>
+                <p className="text-sm font-bold text-gray-900">Alarm sound</p>
+                <p className="text-xs font-medium text-gray-500">Beeps every few seconds until someone acknowledges the alarm.</p>
+              </div>
+                <button type="button" role="switch" aria-checked={form.lowStockSound} onClick={() => set('lowStockSound', !form.lowStockSound)}
+                  className={`relative h-7 w-12 shrink-0 rounded-full transition-colors cursor-pointer ${form.lowStockSound ? 'bg-shop' : 'bg-gray-300'}`}>
+                  <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all ${form.lowStockSound ? 'left-[22px]' : 'left-0.5'}`} />
+                </button>
+            </div>
+            <div className={`grid grid-cols-1 gap-4 sm:grid-cols-2 ${form.lowStockAlarm ? '' : 'opacity-50'}`}>
+              <Field label="Default low-stock limit" error={errors.lowStockDefaultLimit}>
+                <input type="number" min={0} step={1} className="w-full rounded-xl border border-gray-200 bg-[#F5EFE0]/70 px-4 py-3 text-sm font-medium text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25" value={form.lowStockDefaultLimit} onChange={e => set('lowStockDefaultLimit', e.target.value)} onWheel={e => e.currentTarget.blur()} />
+                <span className="mt-1.5 block text-xs font-medium text-gray-500">Used for products with no limit of their own. 0 = only products with their own limit alert.</span>
+              </Field>
+              <Field label="Alarm beeps every (seconds)" error={errors.lowStockRepeatSeconds}>
+                <input type="number" min={2} max={60} step={1} className="w-full rounded-xl border border-gray-200 bg-[#F5EFE0]/70 px-4 py-3 text-sm font-medium text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25" value={form.lowStockRepeatSeconds} onChange={e => set('lowStockRepeatSeconds', e.target.value)} onWheel={e => e.currentTarget.blur()} />
+                <span className="mt-1.5 block text-xs font-medium text-gray-500">2 to 60 seconds between beeps while the alarm is showing.</span>
+              </Field>
+            </div>
+            <button type="button" onClick={testSound} className="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-xs font-black uppercase tracking-wider text-gray-900 hover:bg-gray-50 cursor-pointer">
+              <Volume2 size={14} /> Test sound
+            </button>
+            <div className="mt-auto rounded-2xl border border-gray-100 bg-[#FAFAF7] p-4">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-gray-500">Right now</p>
+              {lowStockNow.length === 0 ? (
+                <p className="mt-1 text-sm font-bold text-emerald-700">Stock is healthy. No product is at or below its limit.</p>
+              ) : (
+                <>
+                  <p className="mt-1 text-sm font-bold text-amber-800">{lowStockNow.length} product{lowStockNow.length === 1 ? '' : 's'} at or below the limit</p>
+                  <ul className="mt-2 space-y-1">
+                    {lowStockNow.slice(0, 6).map((p, i) => (
+                      <li key={i} className="flex items-center justify-between gap-3 text-xs font-semibold text-gray-700">
+                        <span className="truncate">{p.name}</span>
+                        <span className={p.stock <= 0 ? 'font-black text-red-600' : 'font-black text-amber-700'}>{p.stock} / {p.limit}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  {lowStockNow.length > 6 && <p className="mt-1.5 text-[11px] font-bold text-gray-500">+{lowStockNow.length - 6} more in Inventory</p>}
+                </>
+              )}
+            </div>
+          </div>
         </div>
-
+        </div>
         {/* PREFERRED COLOUR THEME */}
         <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm lg:col-span-2">
           <SectionTitle icon={<Palette size={18} />} title="Preferred Colour Theme" hint="Buttons, sidebar, headers and highlights across the app, coupons and payment pages" />
@@ -538,87 +634,10 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
             })()}
           </div>
         </div>
-
-        {/* BILLING DEFAULTS */}
-        <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-          <SectionTitle icon={<Receipt size={18} />} title="Billing defaults" hint="Every new bill starts with these. Staff can still change them on a single bill." />
-          <div className="space-y-5">
-            <div>
-              <span className="mb-2 block text-xs font-bold uppercase tracking-wider text-gray-800">Bill type</span>
-              <div className="flex gap-2 rounded-2xl border border-gray-200 bg-white p-1">
-                <button type="button" onClick={() => set('billGst', false)}
-                  className={`flex-1 rounded-xl px-4 py-3 text-xs font-black uppercase tracking-wider transition-colors cursor-pointer ${!form.billGst ? 'bg-shop text-white shadow' : 'text-black hover:bg-gray-50'}`}>Non-GST bill</button>
-                <button type="button" onClick={() => set('billGst', true)}
-                  className={`flex-1 rounded-xl px-4 py-3 text-xs font-black uppercase tracking-wider transition-colors cursor-pointer ${form.billGst ? 'bg-shop text-white shadow' : 'text-black hover:bg-gray-50'}`}>GST invoice</button>
-              </div>
-            </div>
-            <div className={form.billGst ? '' : 'opacity-50'}>
-              <span className="mb-2 block text-xs font-bold uppercase tracking-wider text-gray-800">GST is</span>
-              <div className="flex gap-2 rounded-2xl border border-gray-200 bg-white p-1">
-                <button type="button" onClick={() => set('billTaxMode', 'exclusive')}
-                  className={`flex-1 rounded-xl px-4 py-3 text-xs font-black uppercase tracking-wider transition-colors cursor-pointer ${form.billTaxMode === 'exclusive' ? 'bg-shop text-white shadow' : 'text-black hover:bg-gray-50'}`}>Exclusive (+GST)</button>
-                <button type="button" onClick={() => set('billTaxMode', 'inclusive')}
-                  className={`flex-1 rounded-xl px-4 py-3 text-xs font-black uppercase tracking-wider transition-colors cursor-pointer ${form.billTaxMode === 'inclusive' ? 'bg-shop text-white shadow' : 'text-black hover:bg-gray-50'}`}>Inclusive (tax incl.)</button>
-              </div>
-            </div>
-            <div className={form.billGst ? '' : 'opacity-50'}>
-              <Field label="GST rate (%)" error={errors.billGstRate}>
-                <input type="number" min={0} max={100} step="0.01" className="w-32 rounded-xl border border-gray-200 bg-[#F5EFE0]/70 px-4 py-3 text-sm font-medium text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25" value={form.billGstRate} onChange={e => set('billGstRate', e.target.value)} onWheel={e => e.currentTarget.blur()} />
-                <span className="mt-1.5 block text-xs font-medium text-gray-500">Split equally into CGST and SGST on the bill.</span>
-              </Field>
-            </div>
-            <p className="rounded-xl bg-gray-50 px-3.5 py-2.5 text-xs font-medium text-gray-600">
-              {form.billGst
-                ? `Every new bill will be a GST invoice at ${Number(form.billGstRate) || 0}%, ${form.billTaxMode === 'exclusive' ? 'with GST added on top' : 'with GST included in the price'}.`
-                : 'New bills start as non-GST bills. Staff can switch a single bill to GST at billing.'}
-            </p>
-          </div>
-        </div>
-
-        {/* INVENTORY STOCK ALERT */}
-        <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-          <SectionTitle icon={<Bell size={18} />} title="Inventory stock alert" hint="Each product's limit is its “Low Stock Alert” number in Inventory. Products without one never alert." />
-          <div className="space-y-4">
-            <div className="flex items-center justify-between gap-4 rounded-2xl border border-gray-100 bg-[#FAFAF7] p-4">
-              <div>
-                <p className="text-sm font-bold text-gray-900">Low-stock alarm</p>
-                <p className="text-xs font-medium text-gray-500">A pop-up on every screen when a product is at or below its alert limit. Acknowledging it keeps it quiet until another product runs low. Also shows the alert banner in Inventory.</p>
-              </div>
-                <button type="button" role="switch" aria-checked={form.lowStockAlarm} onClick={() => set('lowStockAlarm', !form.lowStockAlarm)}
-                  className={`relative h-7 w-12 shrink-0 rounded-full transition-colors cursor-pointer ${form.lowStockAlarm ? 'bg-shop' : 'bg-gray-300'}`}>
-                  <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all ${form.lowStockAlarm ? 'left-[22px]' : 'left-0.5'}`} />
-                </button>
-            </div>
-            <div className={`flex items-center justify-between gap-4 rounded-2xl border border-gray-100 bg-[#FAFAF7] p-4 ${form.lowStockAlarm ? '' : 'opacity-50'}`}>
-              <div>
-                <p className="text-sm font-bold text-gray-900">Alarm sound</p>
-                <p className="text-xs font-medium text-gray-500">Beeps every few seconds until someone acknowledges the alarm.</p>
-              </div>
-                <button type="button" role="switch" aria-checked={form.lowStockSound} onClick={() => set('lowStockSound', !form.lowStockSound)}
-                  className={`relative h-7 w-12 shrink-0 rounded-full transition-colors cursor-pointer ${form.lowStockSound ? 'bg-shop' : 'bg-gray-300'}`}>
-                  <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all ${form.lowStockSound ? 'left-[22px]' : 'left-0.5'}`} />
-                </button>
-            </div>
-            <div className={`grid grid-cols-1 gap-4 sm:grid-cols-2 ${form.lowStockAlarm ? '' : 'opacity-50'}`}>
-              <Field label="Default low-stock limit" error={errors.lowStockDefaultLimit}>
-                <input type="number" min={0} step={1} className="w-full rounded-xl border border-gray-200 bg-[#F5EFE0]/70 px-4 py-3 text-sm font-medium text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25" value={form.lowStockDefaultLimit} onChange={e => set('lowStockDefaultLimit', e.target.value)} onWheel={e => e.currentTarget.blur()} />
-                <span className="mt-1.5 block text-xs font-medium text-gray-500">Used for products with no limit of their own. 0 = only products with their own limit alert.</span>
-              </Field>
-              <Field label="Alarm beeps every (seconds)" error={errors.lowStockRepeatSeconds}>
-                <input type="number" min={2} max={60} step={1} className="w-full rounded-xl border border-gray-200 bg-[#F5EFE0]/70 px-4 py-3 text-sm font-medium text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25" value={form.lowStockRepeatSeconds} onChange={e => set('lowStockRepeatSeconds', e.target.value)} onWheel={e => e.currentTarget.blur()} />
-                <span className="mt-1.5 block text-xs font-medium text-gray-500">2 to 60 seconds between beeps while the alarm is showing.</span>
-              </Field>
-            </div>
-            <button type="button" onClick={testSound} className="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-xs font-black uppercase tracking-wider text-gray-900 hover:bg-gray-50 cursor-pointer">
-              <Volume2 size={14} /> Test sound
-            </button>
-          </div>
-        </div>
-
         {/* PASSCODES */}
         <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm lg:col-span-2">
           <SectionTitle icon={<KeyRound size={18} />} title="Passcodes" hint="Change the passcode that admin or staff use to sign in. You confirm with the current admin passcode. People already signed in stay signed in." />
-          <div className="mx-auto grid max-w-3xl grid-cols-1 gap-5 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
             <div className="space-y-4">
               <div>
                 <span className="mb-2 block text-xs font-bold uppercase tracking-wider text-gray-800">Change the passcode for</span>
@@ -642,7 +661,12 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
                 <input type="password" autoComplete="new-password" className="w-full rounded-xl border border-gray-200 bg-[#F5EFE0]/70 px-4 py-3 text-sm font-medium text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25" value={pcAgain} onChange={e => setPcAgain(e.target.value)} />
               </Field>
             </div>
-            <div className="md:col-span-2">
+            <div className="flex flex-col justify-between gap-4">
+              <div className="rounded-2xl border border-gray-100 bg-[#FAFAF7] p-4 text-xs font-medium text-gray-600">
+                <p className="mb-1.5 text-[10px] font-bold uppercase tracking-wider text-gray-500">Who can open what</p>
+                <p><b className="text-gray-900">Staff</b> opens billing, advance orders, order history, measurements, attendance and work allocation.</p>
+                <p className="mt-1"><b className="text-gray-900">Admin</b> also opens outstanding credits, analytics, inventory, expenses, coupons, birthdays and settings.</p>
+              </div>
               <button
                 type="button"
                 onClick={handleChangePasscode}
@@ -657,11 +681,11 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
             </div>
           </div>
         </div>
-
         {/* UPI PAYMENTS */}
         <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm lg:col-span-2">
           <SectionTitle icon={<QrCode size={18} />} title="UPI payments" hint="Used for the billing QR code and the WhatsApp payment link" />
-          <div className="mx-auto max-w-xl space-y-5">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
+            <div className="space-y-5">
             <Field label="UPI ID" error={errors.upiId}>
               <input className="w-full rounded-xl border border-gray-200 bg-[#F5EFE0]/70 px-4 py-3 text-sm font-medium text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25" value={form.upiId} onChange={e => set('upiId', e.target.value.trim())} placeholder="e.g. yourname@okaxis" autoCapitalize="none" spellCheck={false} />
               <span className="mt-1.5 block text-xs font-medium text-gray-500">Where customers&apos; payments arrive. Leave empty to switch UPI QR and payment links off.</span>
@@ -677,21 +701,23 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
                 <input type="number" min={1} max={60} className="w-full rounded-xl border border-gray-200 bg-[#F5EFE0]/70 px-4 py-3 text-sm font-medium text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25" value={form.upiQrMinutes} onChange={e => set('upiQrMinutes', e.target.value)} onWheel={e => e.currentTarget.blur()} />
               </Field>
             </div>
-
-            <div className="border-t border-gray-200 pt-5">
+              <div className="border-t border-gray-200 pt-5">
+                <Field label="WhatsApp Payment Message">
+                  <textarea rows={9} className="w-full rounded-xl border border-gray-200 bg-[#F5EFE0]/70 px-4 py-3 text-sm font-medium text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25" value={form.upiMessage} onChange={e => set('upiMessage', e.target.value)} />
+                  <span className="mt-1 flex flex-wrap items-center gap-x-2 text-[11px] font-medium text-gray-500">
+                    <span>Use <b>{'{name}'}</b>, <b>{'{amount}'}</b>, <b>{'{shop}'}</b>, <b>{'{link}'}</b>, <b>{'{upi}'}</b>, <b>{'{gpay}'}</b>, <b>{'{bill}'}</b>.</span>
+                    <button type="button" onClick={() => set('upiMessage', DEFAULT_UPI_MESSAGE)} className="font-bold text-shop hover:underline cursor-pointer">Reset to default</button>
+                  </span>
+                </Field>
+              </div>
+            </div>
+            <div className="space-y-5">
+            <div>
               <p className="text-sm font-bold text-gray-900">Preview</p>
               <p className="mb-3 text-xs font-medium text-gray-500">How the counter QR will look at billing (a test amount of &#8377;100).</p>
               <UpiQrPreview upiId={form.upiId} payee={form.upiPayeeName.trim() || form.name} gpay={form.gpayNumber} minutes={Number(form.upiQrMinutes)} />
             </div>
-
-            <div className="border-t border-gray-200 pt-5 space-y-4">
-              <Field label="WhatsApp Payment Message">
-                <textarea rows={9} className="w-full rounded-xl border border-gray-200 bg-[#F5EFE0]/70 px-4 py-3 text-sm font-medium text-black outline-none transition-colors focus:border-shop focus:ring-2 focus:ring-shop/25" value={form.upiMessage} onChange={e => set('upiMessage', e.target.value)} />
-                <span className="mt-1 flex flex-wrap items-center gap-x-2 text-[11px] font-medium text-gray-500">
-                  <span>Use <b>{'{name}'}</b>, <b>{'{amount}'}</b>, <b>{'{shop}'}</b>, <b>{'{link}'}</b>, <b>{'{upi}'}</b>, <b>{'{gpay}'}</b>, <b>{'{bill}'}</b>.</span>
-                  <button type="button" onClick={() => set('upiMessage', DEFAULT_UPI_MESSAGE)} className="font-bold text-shop hover:underline cursor-pointer">Reset to default</button>
-                </span>
-              </Field>
+              <div className="border-t border-gray-200 pt-5">
               <div>
                 <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-gray-800">Message Preview</span>
                 <div className="whitespace-pre-wrap break-words rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-gray-900">
@@ -707,6 +733,7 @@ export default function StoreSettings({ productsCount = 221, categoriesList = []
                     bill: 'INV-0001',
                   })}
                 </div>
+              </div>
               </div>
             </div>
           </div>
