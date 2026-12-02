@@ -3369,108 +3369,100 @@ export default function POSBilling() {
 
   if (!isAuthorized) {
     return (
-      <div className="min-h-screen bg-[#FFFFFF] flex flex-col items-center justify-center p-4 relative overflow-hidden font-sans">
-        {/* Custom luxury grid pattern overlay */}
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,#111111/0.03_1px,transparent_1px),linear-gradient(to_bottom,#111111/0.03_1px,transparent_1px)] bg-[size:4rem_4rem]" />
+      <div className="min-h-screen bg-[#0A0A0A] flex flex-col items-center justify-center p-4 relative overflow-hidden font-sans">
+        {/* Gold light behind the card */}
+        <div className="absolute top-[-25%] left-1/2 -translate-x-1/2 w-[900px] h-[700px] rounded-full bg-[radial-gradient(closest-side,rgba(184,137,62,0.28),transparent)] blur-2xl" />
+        <div className="absolute bottom-[-30%] right-[-10%] w-[600px] h-[600px] rounded-full bg-[radial-gradient(closest-side,rgba(184,137,62,0.12),transparent)] blur-3xl" />
+        {/* Fine gold grid */}
+        <div className="absolute inset-0 opacity-[0.07] bg-[linear-gradient(to_right,#B8893E_1px,transparent_1px),linear-gradient(to_bottom,#B8893E_1px,transparent_1px)] bg-[size:5rem_5rem]" />
+        {/* Vignette */}
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_40%,rgba(0,0,0,0.75)_100%)]" />
 
-        {/* Abstract Background Orbs */}
-        <div className="absolute top-[-20%] left-[-20%] w-[600px] h-[600px] bg-[#111111]/10 rounded-full blur-[150px] animate-pulse" />
-        <div
-          className="absolute bottom-[-20%] right-[-20%] w-[600px] h-[600px] bg-[#111111]/10 rounded-full blur-[150px] animate-pulse"
-          style={{ animationDelay: "2s" }}
-        />
+        {/* Card */}
+        <div className="relative z-10 w-full max-w-md rounded-[2rem] p-px bg-gradient-to-b from-[#D9B56C]/70 via-[#B8893E]/20 to-[#B8893E]/60 shadow-[0_40px_120px_rgba(0,0,0,0.8),0_0_80px_rgba(184,137,62,0.15)]">
+          <div className="relative rounded-[calc(2rem-1px)] bg-gradient-to-b from-[#161616] to-[#0D0D0D] px-8 py-10 md:px-11 md:py-12 flex flex-col items-center text-center overflow-hidden">
+            <div className="absolute top-0 left-1/2 -translate-x-1/2 h-px w-2/3 bg-gradient-to-r from-transparent via-[#D9B56C] to-transparent" />
 
-        {/* Main Card Container */}
-        <div className="relative z-10 w-full max-w-md bg-white border border-[#111111]/30 rounded-[2.5rem] p-8 md:p-10 shadow-[0_30px_70px_rgba(63,63,70,0.1)] overflow-hidden group flex flex-col items-center text-center">
-          {/* Card top border gradient accent */}
-          <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#111111] via-[#111111] to-[#111111]" />
-
-          {/* Logo with Gradient Hover Glow */}
-          <div className="relative group mb-6">
-            <div className="absolute -inset-1.5 bg-gradient-to-r from-[#111111] to-[#B8893E] rounded-[1.75rem] blur opacity-30 group-hover:opacity-50 transition duration-1000 group-hover:duration-200"></div>
-            <div className="relative w-28 h-28 rounded-[1.75rem] overflow-hidden bg-[#F5EFE0] ring-1 ring-[#B8893E]/40 shadow-lg">
-              <img
-                src="/logo.png"
-                alt="Hidden Label logo"
-                className="block w-full h-full object-contain p-3 group-hover:scale-105 transition-transform duration-500"
-              />
-            </div>
-          </div>
-
-          {/* Title */}
-          <h1 className="text-3xl font-serif text-[#111111] tracking-tight leading-tight mb-2">
-            {BRAND_EN}
-          </h1>
-          <p className="text-[#1C1917]/50 text-xs font-bold uppercase tracking-[0.2em] mb-8">
-            POS Terminal
-          </p>
-
-          {/* Form */}
-          <form
-            onSubmit={handleVerifyPasscode}
-            className="w-full space-y-6 text-left"
-          >
-            <div className="space-y-3">
-              <label className="text-[9px] font-bold text-[#111111] uppercase tracking-[0.25em] ml-1">
-                Security Passcode
-              </label>
-              <div className="relative group/input">
-                <div className="absolute left-5 top-1/2 -translate-y-1/2 text-[#111111] group-focus-within/input:text-[#111111] transition-colors">
-                  <Lock className="w-4 h-4" />
+            {/* Logo */}
+            <div className="relative mb-7">
+              <div className="absolute -inset-3 rounded-full bg-[conic-gradient(from_0deg,#B8893E,#F1D89A,#8A6529,#D9B56C,#B8893E)] opacity-70 blur-md" />
+              <div className="relative w-32 h-32 rounded-full p-[3px] bg-[conic-gradient(from_0deg,#B8893E,#F1D89A,#8A6529,#D9B56C,#B8893E)]">
+                <div className="w-full h-full rounded-full overflow-hidden bg-black">
+                  <img src="/logo.png" alt="Hidden Label logo" className="block w-full h-full object-cover" />
                 </div>
-                <input
-                  type={showPasscode ? "text" : "password"}
-                  name="update-pos-passcode"
-                  autoComplete="new-password"
-                  placeholder="••••••••"
-                  className="w-full bg-[#FAFAFA] border border-black/10 hover:border-[#111111]/50 focus:border-[#111111] focus:bg-white rounded-2xl pl-13 pr-13 py-3.5 text-[#111111] font-mono tracking-widest text-lg focus:outline-none transition-all placeholder:text-black/20"
-                  value={passcode}
-                  onChange={(e) => {
-                    setPasscode(e.target.value);
-                    if (passcodeError) setPasscodeError("");
-                  }}
-                  autoFocus
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPasscode(!showPasscode)}
-                  className="absolute right-5 top-1/2 -translate-y-1/2 text-black/30 hover:text-[#111111] transition-colors cursor-pointer"
-                >
-                  {showPasscode ? (
-                    <EyeOff className="w-4 h-4" />
-                  ) : (
-                    <Eye className="w-4 h-4" />
-                  )}
-                </button>
               </div>
-              {passcodeError && (
-                <p className="text-xs text-[#27272A] font-bold mt-2 ml-1 animate-in fade-in slide-in-from-top-1">
-                  {passcodeError}
-                </p>
-              )}
             </div>
 
-            <button
-              type="submit"
-              className="w-full py-4 bg-gradient-to-r from-[#111111] via-[#111111] to-[#111111] hover:brightness-105 active:scale-[0.98] text-white rounded-2xl font-bold text-xs uppercase tracking-[0.2em] transition-all shadow-[0_10px_30px_rgba(63,63,70,0.2)] flex items-center justify-center gap-3 mt-4 group cursor-pointer border border-[#111111]/30"
-            >
-              Authenticate
-              <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform text-white" />
-            </button>
-          </form>
+            {/* Title */}
+            <h1 className="text-[2rem] leading-none font-serif font-semibold tracking-[0.22em] uppercase bg-gradient-to-b from-[#F6E3B0] via-[#D9B56C] to-[#9A7230] bg-clip-text text-transparent">
+              {BRAND_EN}
+            </h1>
+            <div className="flex items-center gap-3 mt-4 mb-2 w-full justify-center">
+              <span className="h-px w-12 bg-gradient-to-r from-transparent to-[#B8893E]/70" />
+              <span className="w-1.5 h-1.5 rotate-45 bg-[#B8893E]" />
+              <span className="h-px w-12 bg-gradient-to-l from-transparent to-[#B8893E]/70" />
+            </div>
+            <p className="text-[#B8893E] text-[10px] font-semibold uppercase tracking-[0.45em] mb-10">
+              {BRAND_SUBTITLE || "Style Beyond Labels"}
+            </p>
 
-          {/* Status Badge */}
-          <div className="mt-8 inline-flex items-center gap-2 px-3 py-1 bg-[#111111]/10 border border-[#111111]/30 rounded-full shadow-sm">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#111111] animate-pulse" />
-            <span className="text-[8px] font-bold text-[#111111] tracking-[0.15em] uppercase">
-              SYSTEM ONLINE • ENCRYPTED
-            </span>
+            {/* Form */}
+            <form onSubmit={handleVerifyPasscode} className="w-full space-y-5 text-left">
+              <div className="space-y-2.5">
+                <label className="text-[10px] font-semibold text-[#D9B56C]/80 uppercase tracking-[0.3em] ml-1">
+                  Passcode
+                </label>
+                <div className="relative group/input">
+                  <div className="absolute left-5 top-1/2 -translate-y-1/2 text-[#B8893E]/70 group-focus-within/input:text-[#D9B56C] transition-colors">
+                    <Lock className="w-4 h-4" />
+                  </div>
+                  <input
+                    type={showPasscode ? "text" : "password"}
+                    name="update-pos-passcode"
+                    autoComplete="new-password"
+                    placeholder="••••••••"
+                    className="w-full bg-white/[0.03] border border-[#B8893E]/25 hover:border-[#B8893E]/50 focus:border-[#D9B56C] focus:bg-white/[0.06] focus:shadow-[0_0_0_4px_rgba(184,137,62,0.12)] rounded-xl pl-13 pr-13 py-4 text-[#F6E3B0] font-mono tracking-[0.35em] text-lg focus:outline-none transition-all placeholder:text-white/15"
+                    value={passcode}
+                    onChange={(e) => {
+                      setPasscode(e.target.value);
+                      if (passcodeError) setPasscodeError("");
+                    }}
+                    autoFocus
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPasscode(!showPasscode)}
+                    className="absolute right-5 top-1/2 -translate-y-1/2 text-white/30 hover:text-[#D9B56C] transition-colors cursor-pointer"
+                    aria-label={showPasscode ? "Hide passcode" : "Show passcode"}
+                  >
+                    {showPasscode ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+                {passcodeError && (
+                  <p className="text-xs text-red-400 font-semibold mt-2 ml-1 animate-in fade-in slide-in-from-top-1">
+                    {passcodeError}
+                  </p>
+                )}
+              </div>
+
+              <button
+                type="submit"
+                className="w-full py-4 mt-2 rounded-xl bg-gradient-to-r from-[#9A7230] via-[#D9B56C] to-[#9A7230] hover:brightness-110 active:scale-[0.98] text-[#0A0A0A] font-bold text-xs uppercase tracking-[0.35em] transition-all shadow-[0_12px_40px_rgba(184,137,62,0.35)] flex items-center justify-center gap-3 group cursor-pointer"
+              >
+                Enter
+                <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+              </button>
+            </form>
+
+            <div className="mt-9 inline-flex items-center gap-2 text-[9px] font-semibold tracking-[0.3em] uppercase text-white/35">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#B8893E] animate-pulse" />
+              Secure Terminal
+            </div>
           </div>
         </div>
 
-        {/* Footnote */}
-        <div className="mt-6 text-[#1C1917]/30 text-[9px] font-bold tracking-widest uppercase">
-          {BRAND_EN} Terminal v1.0
+        <div className="relative z-10 mt-8 text-[#B8893E]/40 text-[9px] font-semibold tracking-[0.35em] uppercase">
+          {BRAND_EN} &bull; Point of Sale
         </div>
 
         {/* Floating PWA Install Card */}
