@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { BRAND_EN, BRAND_ADDRESS, BRAND_PHONE_DISPLAY, BRAND_EMAIL, DEFAULT_INVOICE_TERMS } from "@/lib/brand";
+import { BRAND_EN, BRAND_ADDRESS, BRAND_PHONE_DISPLAY, BRAND_EMAIL, BRAND_LOGO, DEFAULT_INVOICE_TERMS } from "@/lib/brand";
 import { formatINR } from "@/lib/money";
 import { getOrderTotals, numberToWords } from "@/lib/orderTotals";
 import { buildPaymentRows, paymentModeLabel, upiViaOf } from "@/lib/paymentRows";
@@ -88,6 +88,8 @@ export default function PrintableReceipt({ order, paper, size }: PrintableReceip
     : isGst
     ? "TAX INVOICE"
     : "INVOICE";
+  // The shop logo goes on invoices only: never on advance receipts or thermal receipts.
+  const showLogo = title !== "ADVANCE RECEIPT" && Boolean(BRAND_LOGO);
 
   const formattedDate = order.created_at
     ? new Date(order.created_at).toLocaleDateString("en-IN", {
@@ -372,7 +374,16 @@ export default function PrintableReceipt({ order, paper, size }: PrintableReceip
 
       {/* Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start gap-4 border-b border-zinc-200 pb-5">
-        <div>
+        <div className="flex items-start gap-4">
+          {showLogo && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={BRAND_LOGO}
+              alt={`${BRAND_EN} logo`}
+              className="w-16 h-16 shrink-0 rounded-xl object-contain bg-black"
+            />
+          )}
+          <div>
           <h1 className="text-xl font-black tracking-tight text-zinc-900 uppercase">
             {BRAND_EN}
           </h1>
@@ -388,6 +399,7 @@ export default function PrintableReceipt({ order, paper, size }: PrintableReceip
               Place of Supply: Tamil Nadu (33)
             </p>
           )}
+          </div>
         </div>
         <div className="sm:text-right shrink-0">
           <span
