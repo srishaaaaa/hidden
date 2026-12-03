@@ -69,6 +69,8 @@ import {
   Ruler,
   Settings,
   X as CloseIcon,
+  MessageCircle,
+  FileText,
 } from "lucide-react";
 import {
   verifyPasscode,
@@ -94,6 +96,8 @@ import {
   removeAdvanceOrder,
   finalizeAdvanceOrder,
   setAdvanceOrderStatus,
+  setAdvanceDeliveryDate,
+  advanceOrderIdExists,
 } from "@/app/pos/actions";
 import { toast } from "@/lib/toast";
 import { Product, ProductVariant, Expense, Category, AdvanceOrderWithRelations, AdvanceOrderStatus } from "@/lib/types";
@@ -550,6 +554,8 @@ export default function POSBilling() {
 
   const [advSearchQuery, setAdvSearchQuery] = useState("");
   const [advStatusFilter, setAdvStatusFilter] = useState<"ALL" | AdvanceOrderStatus>("ALL");
+  const [advNameQuery, setAdvNameQuery] = useState("");
+  const [advPhoneQuery, setAdvPhoneQuery] = useState("");
   const [discountValue, setDiscountValue] = useState<number>(0);
   const [discountType, setDiscountType] = useState<"fixed" | "percent">(
     "fixed",
@@ -1093,12 +1099,8 @@ export default function POSBilling() {
   const [advPeriod, setAdvPeriod] = useState<
     "all" | "today" | "week" | "month" | "year" | "custom"
   >("all");
-  const [advStartDate, setAdvStartDate] = useState<string>(
-    new Date().toISOString().split("T")[0],
-  );
-  const [advEndDate, setAdvEndDate] = useState<string>(
-    new Date().toISOString().split("T")[0],
-  );
+  const [advStartDate, setAdvStartDate] = useState<string>("");
+  const [advEndDate, setAdvEndDate] = useState<string>("");
 
   const [selectedCoupon, setSelectedCoupon] = useState<string>("none");
   const coupons = [
@@ -1645,12 +1647,23 @@ export default function POSBilling() {
   // ADVANCE ORDERS — deposit-only holds
   // ─────────────────────────────────────────
 
-  // Format: DEP-YYYYMMDD-NNNN. Sequential-looking, unique enough for one shop.
+  // Format: DEP-YYYY-NNNNN (e.g. DEP-2026-87472).
   const generateAdvanceOrderId = () => {
-    const d = new Date();
-    const ymd = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
-    const rand = Math.floor(1000 + Math.random() * 9000);
-    return `DEP-${ymd}-${rand}`;
+    const rand = Math.floor(10000 + Math.random() * 90000);
+    return `DEP-${new Date().getFullYear()}-${rand}`;
+  };
+  // Picks a deposit ID that is not already used (a few tries, then accept the last one).
+  const nextAdvanceOrderId = async () => {
+    let id = generateAdvanceOrderId();
+    for (let i = 0; i < 5; i++) {
+      try {
+        if (!(await advanceOrderIdExists(id))) return id;
+      } catch {
+        return id;
+      }
+      id = generateAdvanceOrderId();
+    }
+    return id;
   };
 
   const openAdvanceSaveModal = () => {
@@ -1695,9 +1708,9 @@ export default function POSBilling() {
       }
     }
 
-    const advId = generateAdvanceOrderId();
     setIsSavingAdvance(true);
     try {
+      const advId = await nextAdvanceOrderId();
       if (customerPhone.length === 10 && customerBirthday) {
         void saveCustomerBirthday({ phone: customerPhone, name: customerName, birthDate: customerBirthday });
       }
@@ -6358,343 +6371,403 @@ export default function POSBilling() {
       )}
 
         {/* ── Advance Orders tab ─────────────────────────────────── */}
-        {activeTab === "advance" && (
+        {activeTab === "advance" && (() => {
+          const GOLD = "#9A7328";
+          const money = (n: number) => `₹${(Number(n) || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+          const staticTotals = (a: AdvanceOrderWithRelations) =>
+            // Paid/Balance stay static: ignore the COMPLETED auto-settle override
+            calculateOrderTotals({ ...a, status: a.status === "COMPLETED" ? "PENDING" : a.status, credit_status: undefined } as any);
+          const periodOrders = advanceOrders.filter((a) => isDateInPeriod(a.created_at, advPeriod, advStartDate, advEndDate));
+          const idQ = advSearchQuery.trim().toLowerCase();
+          const nameQ = advNameQuery.trim().toLowerCase();
+          const phoneQ = advPhoneQuery.replace(/\s/g, "");
+          const filtered = periodOrders.filter((a) => {
+            if (advStatusFilter !== "ALL" && (a.status?.toUpperCase() ?? "PENDING") !== advStatusFilter) return false;
+            if (idQ && !a.id.toLowerCase().includes(idQ)) return false;
+            if (nameQ && !(a.customer_name || "").toLowerCase().includes(nameQ)) return false;
+            if (phoneQ && !(a.customer_phone || "").replace(/\s/g, "").includes(phoneQ)) return false;
+            return true;
+          });
+          const outstanding = periodOrders
+            .filter((a) => a.status === "PENDING" || a.status === "READY")
+            .reduce((acc, a) => acc + calculateOrderTotals(a).balance, 0);
+          const readyCount = periodOrders.filter((a) => a.status === "READY").length;
+          const completedCount = periodOrders.filter((a) => a.status === "COMPLETED").length;
+
+          const exportAdvanceCsv = () => {
+            if (filtered.length === 0) {
+              alert("No advance orders to export.");
+              return;
+            }
+            const esc = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+            const head = ["Deposit ID", "Date", "Time", "Customer Name", "Mobile Number", "Items", "Total", "Paid", "Balance", "Delivery", "Status"];
+            const lines = filtered.map((a) => {
+              const t = staticTotals(a);
+              const d = new Date(a.created_at);
+              return [
+                a.id,
+                d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }),
+                d.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: true }),
+                a.customer_name,
+                a.customer_phone,
+                a.items.map((i) => `${i.snapshot_name} (x${i.quantity})`).join("; "),
+                t.total.toFixed(2),
+                t.paid.toFixed(2),
+                t.balance.toFixed(2),
+                a.delivery_date ? String(a.delivery_date).slice(0, 10) : "",
+                a.status,
+              ].map(esc).join(",");
+            });
+            const blob = new Blob(["\uFEFF" + [head.map(esc).join(","), ...lines].join("\r\n")], { type: "text/csv;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = `advance-orders-${new Date().toISOString().slice(0, 10)}.csv`;
+            link.click();
+            URL.revokeObjectURL(url);
+          };
+
+          const changeDelivery = async (a: AdvanceOrderWithRelations, date: string) => {
+            if (!date) return;
+            const before = a.delivery_date;
+            setAdvanceOrders((prev) => prev.map((x) => (x.id === a.id ? { ...x, delivery_date: date } : x)));
+            try {
+              await setAdvanceDeliveryDate(a.id, date);
+            } catch (err) {
+              console.error("Delivery date update failed:", err);
+              setAdvanceOrders((prev) => prev.map((x) => (x.id === a.id ? { ...x, delivery_date: before } : x)));
+              alert("Could not update the delivery date.");
+            }
+          };
+
+          const changeStatus = async (a: AdvanceOrderWithRelations, next: AdvanceOrderStatus) => {
+            if (a.status === "COMPLETED") return; // frozen: Completed is final
+            if (next === "COMPLETED") {
+              // Settles the balance through the Receive Balance popup, which then locks the row.
+              openReceiveBalance(a);
+              return;
+            }
+            if (next === "CANCELLED" && !confirm(`Cancel advance order ${a.id}? The deposit is treated as forfeit/refunded outside the system.`)) return;
+            try {
+              setAdvanceOrders((prev) => prev.map((x) => (x.id === a.id ? { ...x, status: next } : x)));
+              await setAdvanceOrderStatus(a.id, next);
+              await fetchData();
+            } catch (err) {
+              console.error("Status update failed:", err);
+              alert("Could not update the order status.");
+            }
+          };
+
+          const statusPill: Record<AdvanceOrderStatus, string> = {
+            PENDING: "bg-[#FBEFD5] text-[#8A6414]",
+            READY: "bg-[#DBEAFE] text-[#1E3A8A]",
+            COMPLETED: "bg-[#DCFCE7] text-[#15803D]",
+            CANCELLED: "bg-[#ECECEC] text-[#6B6B6B]",
+          };
+          const actionBtn = "flex items-center justify-center w-8 h-8 rounded-lg transition-colors cursor-pointer shrink-0";
+          const cols = "md:grid-cols-[1.15fr_1fr_1.05fr_1.05fr_0.95fr_1.05fr_1.75fr]";
+
+          return (
           <div className="flex-1 flex flex-col max-w-[1400px] mx-auto w-full pb-8 pr-2 animate-in fade-in duration-300">
             {/* Header */}
-            <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-6">
-              <div>
-                <h2 className="text-[28px] font-black text-[#000000] tracking-tight">Advance Orders</h2>
-                <p className="text-xs text-[#000000] font-semibold mt-1">Partial-payment holds — revenue is recognized only when the balance is collected.</p>
+            <div className="flex flex-wrap justify-between items-center gap-x-5 gap-y-4 mb-6">
+              <div className="shrink-0">
+                <h2 className="text-[28px] font-black text-[#000000] tracking-tight leading-tight whitespace-nowrap">Advance Orders</h2>
+                <p className="text-xs text-[#000000] font-semibold mt-1 whitespace-nowrap">Manage deposits and collect balances</p>
               </div>
 
-              {advanceOrders.length > 0 && (
-                <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
-                  <div className="flex flex-wrap items-center bg-[#FFFFFF] border border-black/10 rounded-xl p-1 gap-1 max-w-full">
-                    <span className="text-[9px] font-bold text-[#000000] uppercase tracking-wider px-2">
-                      Period:
-                    </span>
-                    {(["all", "today", "week", "month", "year"] as const).map(
-                      (p) => {
-                        const displayLabel =
-                          p === "all"
-                            ? "All Time"
-                            : p === "today"
-                              ? "Today"
-                              : p === "week"
-                                ? "This Week"
-                                : p === "month"
-                                  ? "This Month"
-                                  : "This Year";
-                        const isActive = advPeriod === p;
-                        return (
-                          <button
-                            key={p}
-                            onClick={() => {
-                              setAdvPeriod(p);
-                              setAdvStartDate("");
-                              setAdvEndDate("");
-                            }}
-                            className={`px-3 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
-                              isActive
-                                ? "bg-shop text-[#FFFFFF] shadow-sm"
-                                : "text-[#000000] hover:bg-[#000000]/50"
-                            }`}
-                          >
-                            {displayLabel}
-                          </button>
-                        );
-                      },
-                    )}
-                  </div>
-
-                  <div className="flex flex-wrap items-center border rounded-xl px-3 py-1.5 gap-2 shadow-sm bg-white border-black/10 min-w-0">
-                    <div className="flex items-center gap-1">
-                      <span className="text-[9px] font-bold uppercase tracking-wider text-[#000000]">
-                        From:
-                      </span>
-                      <input
-                        type="date"
-                        value={advStartDate}
-                        onChange={(e) => {
-                          setAdvPeriod("custom");
-                          setAdvStartDate(e.target.value);
+              <div className="flex flex-wrap items-center justify-end gap-3">
+                <div className="flex flex-wrap items-center bg-[#FFFFFF] border border-black/10 rounded-xl p-1 gap-1 max-w-full shadow-sm">
+                  <span className="text-[9px] font-black text-[#000000] uppercase tracking-wider px-2">Period:</span>
+                  {(["all", "today", "week", "month", "year"] as const).map((p) => {
+                    const label = p === "all" ? "All Time" : p === "today" ? "Today" : p === "week" ? "This Week" : p === "month" ? "This Month" : "This Year";
+                    const isActive = advPeriod === p;
+                    return (
+                      <button
+                        key={p}
+                        onClick={() => {
+                          setAdvPeriod(p);
+                          setAdvStartDate("");
+                          setAdvEndDate("");
                         }}
-                        className="text-xs font-bold bg-transparent border-none outline-none focus:ring-0 cursor-pointer text-[#000000] w-[115px]"
-                      />
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <span className="text-[9px] font-bold uppercase tracking-wider text-[#000000]">
-                        To:
-                      </span>
-                      <input
-                        type="date"
-                        value={advEndDate}
-                        onChange={(e) => {
-                          setAdvPeriod("custom");
-                          setAdvEndDate(e.target.value);
-                        }}
-                        className="text-xs font-bold bg-transparent border-none outline-none focus:ring-0 cursor-pointer text-[#000000] w-[115px]"
-                      />
-                    </div>
-                  </div>
+                        className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer ${
+                          isActive ? "bg-shop text-[#FFFFFF] shadow-sm" : "text-[#000000] hover:bg-black/5"
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    );
+                  })}
                 </div>
-              )}
+
+                <div className="flex flex-wrap items-center border rounded-xl px-3 py-2 gap-3 shadow-sm bg-white border-black/10 min-w-0">
+                  <label className="flex items-center gap-1.5">
+                    <span className="text-[9px] font-black uppercase tracking-wider text-[#000000]">From:</span>
+                    <input
+                      type="date"
+                      value={advStartDate}
+                      onChange={(e) => {
+                        setAdvPeriod("custom");
+                        setAdvStartDate(e.target.value);
+                      }}
+                      className="text-xs font-bold bg-transparent border-none outline-none focus:ring-0 cursor-pointer text-[#000000] w-[115px]"
+                    />
+                  </label>
+                  <label className="flex items-center gap-1.5">
+                    <span className="text-[9px] font-black uppercase tracking-wider text-[#000000]">To:</span>
+                    <input
+                      type="date"
+                      value={advEndDate}
+                      onChange={(e) => {
+                        setAdvPeriod("custom");
+                        setAdvEndDate(e.target.value);
+                      }}
+                      className="text-xs font-bold bg-transparent border-none outline-none focus:ring-0 cursor-pointer text-[#000000] w-[115px]"
+                    />
+                  </label>
+                </div>
+
+                <button
+                  onClick={exportAdvanceCsv}
+                  className="flex items-center gap-2 px-5 py-2.5 border-2 border-shop bg-white text-shop hover:bg-shop hover:text-white rounded-xl text-xs font-black uppercase tracking-wider transition-all duration-200 cursor-pointer shadow-sm"
+                >
+                  <Download className="w-4 h-4" />
+                  Export CSV
+                </button>
+              </div>
             </div>
 
             {/* Summary cards */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-              {(() => {
-                const periodOrders = advanceOrders.filter((a) => isDateInPeriod(a.created_at, advPeriod, advStartDate, advEndDate));
-                const pending = periodOrders.filter((a) => a.status === "PENDING" || a.status === "READY");
-                const outstanding = pending.reduce((acc, a) => acc + calculateOrderTotals(a).balance, 0);
-                const ready = periodOrders.filter((a) => a.status === "READY").length;
-                const completed = periodOrders.filter((a) => a.status === "COMPLETED").length;
-                return (
-                  <>
-                    <div className="bg-white border border-black/10 rounded-xl p-4 shadow-xs flex justify-between items-center">
-                      <div>
-                        <p className="text-[10px] font-bold text-[#7C5A52] uppercase tracking-wider">Outstanding Balance</p>
-                        <p className="text-xl font-black text-black">₹{outstanding.toLocaleString(undefined, { minimumFractionDigits: 2 })}</p>
-                      </div>
-                      <div className="w-10 h-10 rounded-lg bg-[#FEE2E2] flex items-center justify-center">
-                        <IndianRupee className="w-5 h-5 text-[#DC2626]" />
-                      </div>
-                    </div>
-                    <div className="bg-white border border-black/10 rounded-xl p-4 shadow-xs flex justify-between items-center">
-                      <div>
-                        <p className="text-[10px] font-bold text-[#7C5A52] uppercase tracking-wider">Ready For Collection</p>
-                        <p className="text-xl font-black text-black">{ready}</p>
-                      </div>
-                      <div className="w-10 h-10 rounded-lg bg-[#DBEAFE] flex items-center justify-center">
-                        <Package className="w-5 h-5 text-[#2563EB]" />
-                      </div>
-                    </div>
-                    <div className="bg-white border border-black/10 rounded-xl p-4 shadow-xs flex justify-between items-center">
-                      <div>
-                        <p className="text-[10px] font-bold text-[#7C5A52] uppercase tracking-wider">Completed Deposits</p>
-                        <p className="text-xl font-black text-black">{completed}</p>
-                      </div>
-                      <div className="w-10 h-10 rounded-lg bg-[#DCFCE7] flex items-center justify-center">
-                        <Check className="w-5 h-5 text-[#16A34A]" />
-                      </div>
-                    </div>
-                  </>
-                );
-              })()}
+              {[
+                { label: "Outstanding Balance", value: money(outstanding), Icon: IndianRupee, tile: "bg-[#FEE2E2] text-[#DC2626]" },
+                { label: "Ready For Collection", value: String(readyCount), Icon: Package, tile: "bg-[#DBEAFE] text-[#2563EB]" },
+                { label: "Completed Deposits", value: String(completedCount), Icon: Check, tile: "bg-[#DCFCE7] text-[#16A34A]" },
+              ].map(({ label, value, Icon, tile }) => (
+                <div key={label} className="bg-white border border-black/10 rounded-2xl px-5 py-5 shadow-sm flex justify-between items-center">
+                  <div>
+                    <p className="text-[11px] font-black uppercase tracking-wider" style={{ color: GOLD }}>{label}</p>
+                    <p className="text-[22px] font-black text-black mt-1">{value}</p>
+                  </div>
+                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${tile}`}>
+                    <Icon className="w-5 h-5" />
+                  </div>
+                </div>
+              ))}
             </div>
 
-            {/* Search + status filter */}
-            <div className="bg-white border border-black/10 rounded-xl p-3 mb-4 flex flex-col md:flex-row gap-3 items-stretch md:items-center">
-              <div className="flex-1 relative">
-                <Search className="w-4 h-4 text-[#7C5A52] absolute left-3 top-1/2 -translate-y-1/2" />
+            {/* Filters */}
+            <div className="bg-white border border-black/10 rounded-2xl p-4 mb-5 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <label className="block">
+                <span className="block text-[10px] font-black uppercase tracking-wider text-black mb-1.5">Search Deposit ID</span>
+                <div className="relative">
+                  <Search className="w-4 h-4 text-black/60 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={advSearchQuery}
+                    onChange={(e) => setAdvSearchQuery(e.target.value)}
+                    placeholder="e.g. DEP-..."
+                    className="w-full bg-white border border-black/15 rounded-lg pl-9 pr-3 py-2 text-xs font-semibold focus:outline-none focus:border-shop focus:ring-2 focus:ring-shop/20"
+                  />
+                </div>
+              </label>
+              <label className="block">
+                <span className="block text-[10px] font-black uppercase tracking-wider text-black mb-1.5">Customer Name</span>
                 <input
                   type="text"
-                  value={advSearchQuery}
-                  onChange={(e) => setAdvSearchQuery(e.target.value)}
-                  placeholder="Search by ID, customer, phone, product or status"
-                  className="w-full bg-white border border-black/10 rounded-lg pl-9 pr-3 py-2 text-xs font-semibold focus:outline-none focus:border-shop"
+                  value={advNameQuery}
+                  onChange={(e) => setAdvNameQuery(e.target.value)}
+                  placeholder="Search name..."
+                  className="w-full bg-white border border-black/15 rounded-lg px-3 py-2 text-xs font-semibold focus:outline-none focus:border-shop focus:ring-2 focus:ring-shop/20"
                 />
-              </div>
-              <div className="flex gap-1.5 flex-wrap">
-                {(["ALL", "PENDING", "READY", "COMPLETED", "CANCELLED"] as const).map((s) => (
-                  <button
-                    key={s}
-                    onClick={() => setAdvStatusFilter(s)}
-                    className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer ${
-                      advStatusFilter === s ? "bg-shop text-white" : "bg-[#F4F4F5] text-black hover:bg-black/10"
-                    }`}
-                  >
-                    {s === "ALL" ? "All" : s.charAt(0) + s.slice(1).toLowerCase()}
-                  </button>
-                ))}
-              </div>
+              </label>
+              <label className="block">
+                <span className="block text-[10px] font-black uppercase tracking-wider text-black mb-1.5">Customer Phone</span>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  value={advPhoneQuery}
+                  onChange={(e) => setAdvPhoneQuery(e.target.value)}
+                  placeholder="Search phone..."
+                  className="w-full bg-white border border-black/15 rounded-lg px-3 py-2 text-xs font-semibold focus:outline-none focus:border-shop focus:ring-2 focus:ring-shop/20"
+                />
+              </label>
+              <label className="block">
+                <span className="block text-[10px] font-black uppercase tracking-wider text-black mb-1.5">Order Status</span>
+                <select
+                  value={advStatusFilter}
+                  onChange={(e) => setAdvStatusFilter(e.target.value as "ALL" | AdvanceOrderStatus)}
+                  className="w-full bg-white border border-black/15 rounded-lg px-3 py-2 text-xs font-bold text-black cursor-pointer focus:outline-none focus:border-shop focus:ring-2 focus:ring-shop/20"
+                >
+                  <option value="ALL">All Statuses</option>
+                  <option value="PENDING">Pending</option>
+                  <option value="READY">Ready</option>
+                  <option value="COMPLETED">Completed</option>
+                  <option value="CANCELLED">Cancelled</option>
+                </select>
+              </label>
             </div>
 
-            {/* Rows */}
-            <div className="bg-white border border-black/10 rounded-xl overflow-hidden">
-              <div className="hidden md:grid grid-cols-[1.1fr_1.3fr_1.5fr_1.6fr_1fr_1.4fr_1.4fr] gap-3 px-4 py-3 border-b border-black/10 text-[10px] font-black uppercase tracking-wider text-[#7C5A52] bg-[#F9FAFB]">
+            {/* Table */}
+            <div className="bg-white border border-black/10 rounded-2xl overflow-hidden shadow-sm">
+              <div className={`hidden md:grid ${cols} gap-3 px-5 py-4 border-b border-black/10 text-[11px] font-black uppercase tracking-wider text-black`}>
                 <span>Deposit ID</span>
-                <span>Customer</span>
-                <span>Product</span>
-                <span>Total / Paid / Balance</span>
+                <span>Date &amp; Time</span>
+                <span>Customer Name</span>
+                <span>Mobile Number</span>
+                <span>Total Due</span>
                 <span>Delivery</span>
-                <span>Status</span>
-                <span className="text-right">Actions</span>
+                <span className="text-right">Status</span>
               </div>
-              {(() => {
-                const q = advSearchQuery.trim().toLowerCase();
-                const filtered = advanceOrders.filter((a) => {
-                  if (!isDateInPeriod(a.created_at, advPeriod, advStartDate, advEndDate)) return false;
-                  if (advStatusFilter !== "ALL" && (a.status?.toUpperCase() ?? "PENDING") !== advStatusFilter) return false;
-                  if (!q) return true;
+
+              {filtered.length === 0 ? (
+                <div className="p-10 text-center text-xs font-bold text-black/60">
+                  {advanceOrders.length === 0 ? "No advance orders yet." : "No advance orders match the current filters."}
+                </div>
+              ) : (
+                filtered.map((a) => {
+                  const t = staticTotals(a);
+                  const created = new Date(a.created_at);
+                  const locked = a.status === "COMPLETED" || a.status === "CANCELLED";
                   return (
-                    a.id.toLowerCase().includes(q) ||
-                    a.customer_name.toLowerCase().includes(q) ||
-                    a.customer_phone.includes(q) ||
-                    a.status.toLowerCase().includes(q) ||
-                    a.items.some((i) => i.snapshot_name.toLowerCase().includes(q))
-                  );
-                });
-                if (filtered.length === 0) {
-                  return (
-                    <div className="p-8 text-center text-xs font-bold text-[#7C5A52]">
-                      No advance orders match the current filters.
-                    </div>
-                  );
-                }
-                return filtered.map((a) => {
-                  const bal = balanceRemaining(a);
-                  const statusStyles: Record<AdvanceOrderStatus, string> = {
-                    PENDING: "bg-[#FEF3C7] text-[#78350F] border-[#F59E0B]/30",
-                    READY: "bg-[#DBEAFE] text-[#1E3A8A] border-[#2563EB]/30",
-                    COMPLETED: "bg-[#DCFCE7] text-[#166534] border-[#16A34A]/30",
-                    CANCELLED: "bg-[#FEE2E2] text-[#991B1B] border-[#DC2626]/30",
-                  };
-                  return (
-                    <div key={a.id} className="grid grid-cols-1 md:grid-cols-[1.1fr_1.3fr_1.5fr_1.6fr_1fr_1.4fr_1.4fr] gap-3 px-4 py-3 border-b border-black/5 items-center text-xs hover:bg-[#FAFAFA]">
-                      {/* Deposit ID */}
+                    <div key={a.id} className={`grid grid-cols-1 ${cols} gap-3 px-5 py-4 border-b border-black/5 last:border-b-0 items-center text-xs hover:bg-[#FAF8F3] transition-colors`}>
+                      <div className="font-semibold text-black break-all">{a.id}</div>
+
                       <div>
-                        <p className="font-mono font-black text-[11px] text-black">{a.id}</p>
-                        <p className="text-[9px] font-bold text-[#7C5A52]">{new Date(a.created_at).toLocaleDateString()}</p>
+                        <p className="font-black text-black">
+                          {created.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })}
+                        </p>
+                        <p className="text-[10px] font-semibold text-black/60">
+                          {created.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: true }).toLowerCase()}
+                        </p>
                       </div>
-                      {/* Customer */}
+
+                      <div className="font-black text-black truncate">{a.customer_name || "Guest"}</div>
+
+                      <div className="font-mono font-bold text-black">{a.customer_phone || "—"}</div>
+
                       <div>
-                        <p className="font-black text-black">{a.customer_name}</p>
-                        <p className="text-[10px] text-[#7C5A52]">{a.customer_phone}</p>
-                      </div>
-                      {/* Product */}
-                      <div className="text-[11px]">
-                        {a.items.slice(0, 2).map((i) => (
-                          <p key={i.id} className="font-bold text-black truncate">
-                            {i.quantity}× {i.snapshot_name}
-                          </p>
+                        <p className="text-sm font-black" style={{ color: GOLD }}>{money(t.total)}</p>
+                        <p className="text-[10px] font-bold text-[#16A34A]">Paid {money(t.paid)}</p>
+                        <p className="text-[10px] font-bold text-[#DC2626]">Balance {money(t.balance)}</p>
+                        {advancePaymentSummary(a).map((line, i) => (
+                          <p key={i} className="text-[9px] font-semibold text-black/50 leading-snug">{line}</p>
                         ))}
-                        {a.items.length > 2 && (
-                          <p className="text-[10px] text-[#7C5A52]">+{a.items.length - 2} more</p>
-                        )}
                       </div>
-                      {/* Total / Paid / Balance */}
-                      {(() => {
-                         // Paid/Balance stay static: ignore the COMPLETED auto-settle override
-                         const rowTotals = calculateOrderTotals({ ...a, status: a.status === "COMPLETED" ? "PENDING" : a.status, credit_status: undefined } as any);
-                        return (
-                          <div className="text-[11px]">
-                            <p className="font-bold text-black">Total: ₹{rowTotals.total.toLocaleString(undefined, { minimumFractionDigits: 2 })}</p>
-                            <p className="text-[#16A34A] font-bold">Paid: ₹{rowTotals.paid.toLocaleString(undefined, { minimumFractionDigits: 2 })}</p>
-                            <p className="text-[#DC2626] font-bold">Balance: ₹{rowTotals.balance.toLocaleString(undefined, { minimumFractionDigits: 2 })}</p>
-                            {advancePaymentSummary(a).map((line, i) => (
-                              <p key={i} className="text-[10px] font-semibold text-[#7C5A52] leading-snug">{line}</p>
-                            ))}
-                          </div>
-                        );
-                      })()}
-                      {/* Delivery */}
-                      <div className="text-[11px] font-bold text-[#7C5A52]">
-                        {a.delivery_date ? new Date(a.delivery_date).toLocaleDateString() : "—"}
-                      </div>
-                      {/* Status — 4-option dropdown */}
+
                       <div>
-                        <select
-                          value={a.status}
-                          disabled={a.status === "COMPLETED"}
-                          onChange={async (e) => {
-                            if (a.status === "COMPLETED") return; // frozen: Completed is final
-                            const next = e.target.value as AdvanceOrderStatus;
-                            if (next === "COMPLETED") {
-                              // Route through the existing Receive Balance popup → confirmReceiveBalance,
-                              // which settles the balance, opens the Bill popup and then locks the row.
-                              openReceiveBalance(a);
-                              return;
-                            }
-                            if (next === "CANCELLED") {
-                              if (!confirm(`Cancel advance order ${a.id}? The deposit is treated as forfeit/refunded outside the system.`)) return;
-                            }
-                            try {
-                              // Optimistically update advance orders state so outstanding balance decrements immediately
-                              setAdvanceOrders((prev) =>
-                                prev.map((item) => {
-                                  if (item.id === a.id) {
-                                    return { ...item, status: next };
-                                  }
-                                  return item;
-                                })
-                              );
-                              await setAdvanceOrderStatus(a.id, next);
-                              await fetchData();
-                            } catch (err) {
-                              console.error("Status update failed:", err);
-                              alert("Could not update the order status.");
-                            }
-                          }}
-                          className={`w-full text-[10px] font-black uppercase tracking-wider border rounded-lg px-2 py-1.5 ${a.status === "COMPLETED" ? "cursor-not-allowed appearance-none opacity-100" : "cursor-pointer"} focus:outline-none focus:ring-2 focus:ring-shop/30 transition-colors ${
-                            a.status === "PENDING" ? "bg-[#FEF3C7] text-[#78350F] border-[#F59E0B]/40" :
-                            a.status === "READY" ? "bg-[#DBEAFE] text-[#1E3A8A] border-[#2563EB]/40" :
-                            a.status === "COMPLETED" ? "bg-[#DCFCE7] text-[#166534] border-[#16A34A]/40" :
-                            "bg-[#FEE2E2] text-[#991B1B] border-[#DC2626]/40"
+                        <input
+                          type="date"
+                          value={a.delivery_date ? String(a.delivery_date).slice(0, 10) : ""}
+                          disabled={locked}
+                          onChange={(e) => changeDelivery(a, e.target.value)}
+                          title={locked ? "Delivery date is locked for completed or cancelled orders" : "Change delivery date"}
+                          className={`w-full max-w-[140px] border border-black/15 rounded-lg px-2.5 py-1.5 text-xs font-bold bg-white focus:outline-none focus:border-shop focus:ring-2 focus:ring-shop/20 ${
+                            locked ? "cursor-not-allowed" : "cursor-pointer"
                           }`}
-                        >
-                          <option value="PENDING">Pending</option>
-                          <option value="READY">Ready</option>
-                          <option value="COMPLETED">Completed</option>
-                          <option value="CANCELLED">Cancelled</option>
-                        </select>
+                          style={{ color: GOLD }}
+                        />
                       </div>
-                      {/* Actions — Cancel (X) removed */}
-                      <div className="flex items-center justify-end gap-1.5 flex-nowrap">
-                        <button onClick={() => {
-                          // Paid/Balance stay static: ignore the COMPLETED auto-settle override
-                         const rowTotals = calculateOrderTotals({ ...a, status: a.status === "COMPLETED" ? "PENDING" : a.status, credit_status: undefined } as any);
-                          shareAdvanceReceiptWhatsApp({
-                            id: a.id,
-                            customerName: a.customer_name,
-                            customerPhone: a.customer_phone,
-                            total: rowTotals.total,
-                            deposit: rowTotals.paid,
-                            balance: rowTotals.balance
-                          });
-                        }} title="Send on WhatsApp" className="flex items-center justify-center w-8 h-8 bg-[#10B981]/10 hover:bg-[#10B981]/20 text-[#10B981] rounded-md transition-colors cursor-pointer shrink-0">
-                          <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
-                            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.012c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z" />
-                          </svg>
-                        </button>
-                        <button onClick={() => {
-                          if (a.status === "COMPLETED" && a.finalized_order_id) {
-                            const clean = a.finalized_order_id.replace(/^#/, "");
-                            const found = orders.find(o => o.id === a.finalized_order_id || o.id === clean || (o.id && o.id.includes(clean)));
-                            setActiveInvoiceData(found ? normalizeOrder(found) : normalizeOrder(a));
-                            setActiveInvoiceId(a.finalized_order_id);
-                          } else {
-                            setActiveInvoiceData(normalizeOrder(a));
-                            setActiveInvoiceId(a.id);
-                          }
-                        }} title="View Invoice" className="flex items-center justify-center w-8 h-8 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-md transition-colors cursor-pointer shrink-0">
-                          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                          </svg>
-                        </button>
-                        <button onClick={() => openAdvanceView(a)} title="View details" className="flex items-center justify-center w-8 h-8 bg-black/5 hover:bg-black/10 text-[#000000] rounded-md transition-colors cursor-pointer shrink-0">
-                          <Eye className="w-4 h-4" />
-                        </button>
-                        {a.status !== "COMPLETED" && a.status !== "CANCELLED" ? (
-                          <button onClick={() => openReceiveBalance(a)} title="Receive balance" className="flex items-center justify-center w-8 h-8 bg-[#10B981]/10 hover:bg-[#10B981]/20 text-[#10B981] rounded-md transition-colors cursor-pointer shrink-0">
-                            <IndianRupee className="w-4 h-4" />
+
+                      <div className="flex flex-col items-end gap-2">
+                        <div className="flex items-center gap-2">
+                          {a.status === "COMPLETED" && a.finalized_order_id && (
+                            <span className="text-[9px] font-bold text-black/50">{a.finalized_order_id.replace(/^#/, "")}</span>
+                          )}
+                          {locked ? (
+                            <span className={`px-3 py-1 rounded-md text-[10px] font-black uppercase tracking-wider ${statusPill[a.status]}`}>
+                              {a.status === "COMPLETED" ? "Completed" : "Cancelled"}
+                            </span>
+                          ) : (
+                            <select
+                              value={a.status}
+                              onChange={(e) => changeStatus(a, e.target.value as AdvanceOrderStatus)}
+                              className={`rounded-md border-none px-3 py-1 text-[10px] font-black uppercase tracking-wider cursor-pointer focus:outline-none focus:ring-2 focus:ring-shop/30 ${statusPill[a.status]}`}
+                            >
+                              <option value="PENDING">Pending</option>
+                              <option value="READY">Ready</option>
+                              <option value="COMPLETED">Completed</option>
+                              <option value="CANCELLED">Cancelled</option>
+                            </select>
+                          )}
+                        </div>
+                        <div className="flex items-center justify-end gap-1.5 flex-wrap">
+                          <button
+                            onClick={() =>
+                              shareAdvanceReceiptWhatsApp({
+                                id: a.id,
+                                customerName: a.customer_name,
+                                customerPhone: a.customer_phone,
+                                total: t.total,
+                                deposit: t.paid,
+                                balance: t.balance,
+                              })
+                            }
+                            title="Send on WhatsApp"
+                            className={`${actionBtn} bg-[#DCFCE7]/70 hover:bg-[#DCFCE7] text-[#16A34A]`}
+                          >
+                            <MessageCircle className="w-4 h-4" />
                           </button>
-                        ) : (
-                          <div className="w-8 h-8 shrink-0" />
-                        )}
-                        {role === "admin" && (
-                          <button onClick={() => doDeleteAdvance(a)} title="Delete" className="flex items-center justify-center w-8 h-8 bg-[#DC2626]/10 hover:bg-[#DC2626]/20 text-[#DC2626] rounded-md transition-colors cursor-pointer shrink-0">
-                            <Trash2 className="w-4 h-4" />
+                          <button
+                            onClick={() => {
+                              if (a.status === "COMPLETED" && a.finalized_order_id) {
+                                const clean = a.finalized_order_id.replace(/^#/, "");
+                                const found = orders.find((o) => o.id === a.finalized_order_id || o.id === clean || (o.id && o.id.includes(clean)));
+                                setActiveInvoiceData(found ? normalizeOrder(found) : normalizeOrder(a));
+                                setActiveInvoiceId(a.finalized_order_id);
+                              } else {
+                                setActiveInvoiceData(normalizeOrder(a));
+                                setActiveInvoiceId(a.id);
+                              }
+                            }}
+                            title="View invoice"
+                            className={`${actionBtn} bg-[#F5E9CF] hover:bg-[#EEDDB8]`}
+                            style={{ color: GOLD }}
+                          >
+                            <FileText className="w-4 h-4" />
                           </button>
-                        )}
+                          <button
+                            onClick={() => printAdvanceReceipt(a.id)}
+                            title="Print receipt"
+                            className={`${actionBtn} bg-[#F1F1F1] hover:bg-[#E4E4E4] text-black/70`}
+                          >
+                            <Printer className="w-4 h-4" />
+                          </button>
+                          <button
+                            onClick={() => openAdvanceView(a)}
+                            title="View details"
+                            className={`${actionBtn} bg-[#F1F1F1] hover:bg-[#E4E4E4] text-black/70`}
+                          >
+                            <Eye className="w-4 h-4" />
+                          </button>
+                          {!locked && (
+                            <button
+                              onClick={() => openReceiveBalance(a)}
+                              title="Receive balance"
+                              className={`${actionBtn} bg-[#DCFCE7]/70 hover:bg-[#DCFCE7] text-[#16A34A]`}
+                            >
+                              <IndianRupee className="w-4 h-4" />
+                            </button>
+                          )}
+                          {role === "admin" && (
+                            <button
+                              onClick={() => doDeleteAdvance(a)}
+                              title="Delete"
+                              className={`${actionBtn} bg-[#FEE2E2]/70 hover:bg-[#FEE2E2] text-[#DC2626]`}
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          )}
+                        </div>
                       </div>
                     </div>
                   );
-                });
-              })()}
+                })
+              )}
             </div>
           </div>
-        )}
+          );
+        })()}
 
         {activeTab === "orders" && (
           <div className="flex-1 flex flex-col max-w-[1400px] mx-auto w-full pb-8 pr-2 animate-in fade-in duration-300">

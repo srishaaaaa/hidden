@@ -2435,6 +2435,17 @@ export const dbStore = {
     }
   },
 
+  async updateAdvanceDeliveryDate(id: string, date: string): Promise<void> {
+    if (!isSupabaseConfigured) return;
+    let q = supabase.from('advance_orders').update({
+      expected_delivery_date: date,
+      updated_at: new Date().toISOString(),
+    });
+    q = isUuid(id) ? q.or(`id.eq.${id},deposit_id.eq.${id}`) : q.eq('deposit_id', id);
+    const { error } = await q;
+    if (error) throw new Error(error.message);
+  },
+
   async cancelAdvanceOrder(id: string): Promise<void> {
     if (isSupabaseConfigured) {
       try {
