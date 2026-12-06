@@ -2,7 +2,7 @@
 
 A PWA-enabled Point of Sale (POS), billing and store management system for **Hidden Label**, Mel Ayanambakkam, Chennai. It handles quick invoice generation, WhatsApp delivery of digital receipts, order history, GST / non-GST billing, attendance tracking, work allocation with progress tracking, coupon management, and stock ledger with audible alarms.
 
-## Features
+Billing (GST / non-GST), advance orders, WhatsApp receipts, inventory and stock ledger, expenses, coupons, birthdays, staff attendance, work allocation and tailoring **Measurements**.
 
 ### 🧾 POS Billing Panel
 - Quick invoice generator with a searchable product catalog

@@ -1,5 +1,6 @@
 "use client";
 
+import DateParts from "@/app/components/DateParts";
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { PackagePlus, ShoppingCart, AlertCircle, TrendingUp, TrendingDown, RefreshCw, Download, Search, Calendar } from 'lucide-react';
 import { fetchStockMovements, type StockMovementRow } from '@/app/pos/actions';
@@ -19,7 +20,7 @@ type Range = 'all' | 'today' | 'week' | 'month' | 'custom';
 const TYPE_META: Record<MoveType, { label: string; cls: string }> = {
   OPENING: { label: 'Opening', cls: 'border-violet-200 bg-violet-50 text-violet-700' },
   RESTOCK: { label: 'Restock', cls: 'border-emerald-200 bg-emerald-50 text-emerald-700' },
-  SALE: { label: 'Sale', cls: 'border-shop/25 bg-[#FAFAF7] text-[#111111]' },
+  SALE: { label: 'Sale', cls: 'border-[#D4AF37]/25 bg-white text-shop' },
   RETURN: { label: 'Return', cls: 'border-blue-200 bg-blue-50 text-blue-700' },
   DAMAGE: { label: 'Lost / Damaged', cls: 'border-orange-200 bg-orange-50 text-orange-700' },
   CORRECTION: { label: 'Reconcile', cls: 'border-amber-200 bg-amber-50 text-amber-700' },
@@ -84,8 +85,8 @@ export default function StockMovements({ products = [] }: { products?: SnapshotP
   const [rows, setRows] = useState<StockMovementRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [range, setRange] = useState<Range>('all');
-  const [from, setFrom] = useState(today());
-  const [to, setTo] = useState(today());
+  const [from, setFrom] = useState('');
+  const [to, setTo] = useState('');
   const [search, setSearch] = useState('');
   const [typeFilter, setTypeFilter] = useState<'ALL' | MoveType>('ALL');
 
@@ -111,8 +112,9 @@ export default function StockMovements({ products = [] }: { products?: SnapshotP
 
   const inRange = useMemo(() => {
     if (range === 'custom') {
-      const a = new Date(`${from}T00:00:00`).getTime();
-      const b = new Date(`${to}T23:59:59.999`).getTime();
+      // An empty date means no limit on that side.
+      const a = from ? new Date(`${from}T00:00:00`).getTime() : -Infinity;
+      const b = to ? new Date(`${to}T23:59:59.999`).getTime() : Infinity;
       return parsed.filter(r => { const t = new Date(r.created_at).getTime(); return t >= a && t <= b; });
     }
     const start = startOf(range);
@@ -157,9 +159,9 @@ export default function StockMovements({ products = [] }: { products?: SnapshotP
 
   const cards = [
     { label: 'Incoming Stock', value: signed(stats.incoming), Icon: PackagePlus, box: 'bg-emerald-50 text-emerald-600 border-emerald-200', text: 'text-emerald-700' },
-    { label: 'Units Sold (POS)', value: String(stats.sold), Icon: ShoppingCart, box: 'bg-[#FAFAF7] text-[#111111] border-shop/25', text: 'text-[#111111]' },
+    { label: 'Units Sold (POS)', value: String(stats.sold), Icon: ShoppingCart, box: 'bg-white text-shop border-[#D4AF37]/25', text: 'text-shop' },
     { label: 'Lost / Damaged', value: String(stats.lost), Icon: AlertCircle, box: 'bg-orange-50 text-orange-600 border-orange-200', text: 'text-orange-600' },
-    { label: 'Net Stock Change', value: signed(stats.net), Icon: stats.net < 0 ? TrendingDown : TrendingUp, box: 'bg-shop text-white border-shop', text: 'text-[#111111]' },
+    { label: 'Net Stock Change', value: signed(stats.net), Icon: stats.net < 0 ? TrendingDown : TrendingUp, box: 'bg-[#A88426] text-white border-[#A88426]', text: 'text-[#111111]' },
   ];
 
   return (
@@ -176,19 +178,19 @@ export default function StockMovements({ products = [] }: { products?: SnapshotP
         <div className="flex flex-wrap items-center gap-1 rounded-xl border border-gray-200 bg-gray-50 p-1">
           {([['all', 'All Time'], ['today', 'Today'], ['week', 'This Week'], ['month', 'This Month']] as [Range, string][]).map(([k, label]) => (
             <button key={k} onClick={() => setRange(k)}
-              className={`rounded-lg px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider transition-colors ${range === k ? 'bg-shop text-white shadow-sm' : 'text-black hover:bg-white'}`}>
+              className={`rounded-lg px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider transition-colors ${range === k ? 'bg-[#A88426] text-white shadow-sm' : 'text-black hover:bg-white'}`}>
               {label}
             </button>
           ))}
           <button onClick={() => setRange('custom')}
-            className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider transition-colors ${range === 'custom' ? 'bg-shop text-white shadow-sm' : 'text-black hover:bg-white'}`}>
+            className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider transition-colors ${range === 'custom' ? 'bg-[#A88426] text-white shadow-sm' : 'text-black hover:bg-white'}`}>
             <Calendar size={13} /> Custom Range
           </button>
           {range === 'custom' && (
             <span className="flex items-center gap-1.5 px-1">
-              <input type="date" value={from} max={to} onChange={e => setFrom(e.target.value)} className="rounded-lg border border-gray-200 bg-white px-2 py-1 text-xs font-semibold" />
+              <DateParts value={from} onChange={(v: string) => setFrom(v)} />
               <span className="text-xs text-gray-500">to</span>
-              <input type="date" value={to} min={from} onChange={e => setTo(e.target.value)} className="rounded-lg border border-gray-200 bg-white px-2 py-1 text-xs font-semibold" />
+              <DateParts value={to} onChange={(v: string) => setTo(v)} />
             </span>
           )}
         </div>
@@ -202,7 +204,7 @@ export default function StockMovements({ products = [] }: { products?: SnapshotP
             <Download size={14} /> Stock Snapshot CSV
           </button>
           <button onClick={exportMovements}
-            className="flex items-center gap-1.5 rounded-lg bg-shop px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-white hover:brightness-95">
+            className="flex items-center gap-1.5 rounded-lg bg-[#A88426] px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-white hover:brightness-95">
             <Download size={14} /> Movements CSV
           </button>
         </div>
@@ -233,10 +235,10 @@ export default function StockMovements({ products = [] }: { products?: SnapshotP
             <div className="relative">
               <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
               <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search product, bill no. or note..."
-                className="w-64 max-w-full rounded-lg border border-gray-200 bg-white py-2 pl-8 pr-3 text-xs font-semibold outline-none focus:border-shop" />
+                className="w-64 max-w-full rounded-lg border border-gray-200 bg-white py-2 pl-8 pr-3 text-xs font-semibold outline-none focus:border-[#D4AF37]" />
             </div>
             <select value={typeFilter} onChange={e => setTypeFilter(e.target.value as 'ALL' | MoveType)}
-              className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-bold outline-none focus:border-shop">
+              className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-bold outline-none focus:border-[#D4AF37]">
               <option value="ALL">All Types</option>
               {(Object.keys(TYPE_META) as MoveType[]).map(t => <option key={t} value={t}>{TYPE_META[t].label}</option>)}
             </select>

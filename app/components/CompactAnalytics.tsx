@@ -54,7 +54,7 @@ function TooltipCard({
 
   return (
     <div className="rounded-xl border border-shopSoft bg-white/95 px-3.5 py-2 shadow-lg backdrop-blur-sm">
-      <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#111111]">{String(label || '')}</p>
+      <p className="text-[10px] font-black uppercase tracking-[0.2em] text-shop">{String(label || '')}</p>
       <p className="mt-1 text-sm font-black text-[#111111]">{value}</p>
     </div>
   );
@@ -73,8 +73,8 @@ export default function CompactAnalytics({ analytics }: CompactAnalyticsProps) {
               <h3 className="text-base font-black text-[#111111]">Revenue Trend</h3>
               <p className="text-xs text-gray-500 mt-0.5">Completed revenue over time</p>
             </div>
-            <div className="inline-flex items-center gap-1 rounded-full bg-[#FAFAF7] border border-shop/20 px-3 py-1 text-[10px] font-black uppercase tracking-wider text-[#111111]">
-              <Sparkles size={12} className="text-[#111111]" /> Shop Analytics
+            <div className="inline-flex items-center gap-1 rounded-full bg-white border border-[#D4AF37]/20 px-3 py-1 text-[10px] font-black uppercase tracking-wider text-shop">
+              <Sparkles size={12} className="text-shop" /> Shop Analytics
             </div>
           </div>
           <div className="h-56">
@@ -141,7 +141,7 @@ export default function CompactAnalytics({ analytics }: CompactAnalyticsProps) {
       <details className="group rounded-2xl border border-gray-200 bg-white px-5 py-4 shadow-sm" open>
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-black text-[#111111]">
           <span>Detailed Breakdown (Categories & Weekly Trends)</span>
-          <span className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider text-[#111111] group-open:text-gray-700">
+          <span className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider text-shop group-open:text-gray-700">
             Insights <ChevronDown size={14} className="transition-transform group-open:rotate-180" />
           </span>
         </summary>

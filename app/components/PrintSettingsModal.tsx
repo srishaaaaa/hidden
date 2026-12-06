@@ -171,15 +171,15 @@ export default function PrintSettingsModal({
         <div className="fixed inset-0 bg-black/60 backdrop-blur-xs z-[500] flex items-center justify-center p-4 animate-in fade-in duration-200 no-print">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden transform scale-100 animate-in zoom-in-95 duration-200 border border-neutral-200">
             {/* Header */}
-            <div className="bg-neutral-900 px-5 py-4 flex items-center justify-between border-b border-neutral-800">
-              <h3 className="font-bold text-white text-sm uppercase tracking-wider flex items-center gap-2">
-                <Printer className="w-4 h-4 text-neutral-300" />
+            <div className="bg-gradient-to-br from-[#FBF3DE] via-white to-[#F6E7BF] px-5 py-4 flex items-center justify-between border-b border-[#D4AF37]/30">
+              <h3 className="font-black text-black text-sm uppercase tracking-wider flex items-center gap-2">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-[#F6E3B4] via-[#D4AF37] to-[#A88426] text-black"><Printer className="w-4 h-4" /></span>
                 Print Settings
               </h3>
               <button
                 type="button"
                 onClick={onClose}
-                className="w-7 h-7 flex items-center justify-center bg-white/10 hover:bg-white/20 text-white rounded transition-colors cursor-pointer"
+                className="w-9 h-9 shrink-0 flex items-center justify-center rounded-xl border border-black/10 bg-white text-black hover:bg-[#A88426] hover:border-[#A88426] hover:text-white transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -207,7 +207,7 @@ export default function PrintSettingsModal({
                     }
                     className={`flex flex-col items-center p-3 rounded-xl border-2 transition-all cursor-pointer ${
                       printPrefs.paper === "thermal"
-                        ? "border-shop bg-shop/5 text-[#111111]"
+                        ? "border-[#A88426] bg-[#D4AF37]/5 text-shop"
                         : "border-neutral-200 hover:border-neutral-300 text-neutral-600"
                     }`}
                   >
@@ -227,7 +227,7 @@ export default function PrintSettingsModal({
                     }
                     className={`flex flex-col items-center p-3 rounded-xl border-2 transition-all cursor-pointer ${
                       printPrefs.paper === "a4"
-                        ? "border-shop bg-shop/5 text-[#111111]"
+                        ? "border-[#A88426] bg-[#D4AF37]/5 text-shop"
                         : "border-neutral-200 hover:border-neutral-300 text-neutral-600"
                     }`}
                   >
@@ -251,7 +251,7 @@ export default function PrintSettingsModal({
                         }
                         className={`py-2 rounded-lg border-2 font-bold text-xs transition-all cursor-pointer ${
                           printPrefs.size === "58"
-                            ? "border-shop bg-shop/5 text-[#111111]"
+                            ? "border-[#A88426] bg-[#D4AF37]/5 text-shop"
                             : "border-neutral-200 hover:border-neutral-300 text-neutral-600"
                         }`}
                       >
@@ -264,7 +264,7 @@ export default function PrintSettingsModal({
                         }
                         className={`py-2 rounded-lg border-2 font-bold text-xs transition-all cursor-pointer ${
                           printPrefs.size === "80"
-                            ? "border-shop bg-shop/5 text-[#111111]"
+                            ? "border-[#A88426] bg-[#D4AF37]/5 text-shop"
                             : "border-neutral-200 hover:border-neutral-300 text-neutral-600"
                         }`}
                       >
@@ -280,7 +280,7 @@ export default function PrintSettingsModal({
                         }
                         className={`py-2 rounded-lg border-2 font-bold text-xs transition-all cursor-pointer ${
                           printPrefs.size === "a4"
-                            ? "border-shop bg-shop/5 text-[#111111]"
+                            ? "border-[#A88426] bg-[#D4AF37]/5 text-shop"
                             : "border-neutral-200 hover:border-neutral-300 text-neutral-600"
                         }`}
                       >
@@ -293,7 +293,7 @@ export default function PrintSettingsModal({
                         }
                         className={`py-2 rounded-lg border-2 font-bold text-xs transition-all cursor-pointer ${
                           printPrefs.size === "a5"
-                            ? "border-shop bg-shop/5 text-[#111111]"
+                            ? "border-[#A88426] bg-[#D4AF37]/5 text-shop"
                             : "border-neutral-200 hover:border-neutral-300 text-neutral-600"
                         }`}
                       >
@@ -318,7 +318,7 @@ export default function PrintSettingsModal({
                 type="button"
                 onClick={handlePrintNow}
                 disabled={isPrinting || !order}
-                className="px-6 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider bg-shop hover:bg-[#B8893E] text-white shadow-md transition-all cursor-pointer flex items-center gap-2 disabled:opacity-50"
+                className="px-6 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider bg-[#A88426] hover:bg-[#D4AF37] text-white shadow-md transition-all cursor-pointer flex items-center gap-2 disabled:opacity-50"
               >
                 <Printer className="w-4 h-4" />
                 {isPrinting ? "Preparing..." : "Print Now"}

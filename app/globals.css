@@ -1,17 +1,20 @@
 @import "tailwindcss";
 
 :root {
-  --shop-card-rgb: 17 17 17;
-  --shop-accent-rgb: 17 17 17;
-  --shop-soft-rgb: 250 250 247;
-  --shop-tint-rgb: 250 250 247;
-  --shop-deep-rgb: 17 17 17;
+  --shop-card-rgb: 11 11 11;
+  --shop-accent-rgb: 212 175 55;
+  --shop-soft-rgb: 255 247 238;
+  --shop-tint-rgb: 255 247 238;
+  --shop-deep-rgb: 11 11 11;
   --shop-on-card: #FFFFFF;
-  --shop-hex: #111111;
 
-  --primary: #111111;
-  --secondary: #111111;
-  --tertiary: #F5EFE0;
+  --primary: #0B0B0B;
+  --secondary: #0B0B0B;
+  --tertiary: #FAF3DC;
+}
+
+@theme inline {
+  --color-shop: rgb(var(--shop-card-rgb));
 }
 
 body {
@@ -21,7 +24,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Custom scrollbar in black & gold theme */
+/* Custom scrollbar in black and gold */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -30,11 +33,11 @@ body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #111111;
+  background: rgb(var(--shop-card-rgb));
   border-radius: 10px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #000000;
+  background: #1F1F1F;
 }
 
 .hide-scrollbar::-webkit-scrollbar {
@@ -47,13 +50,13 @@ body {
 
 /* Utility classes matching HM design tokens */
 .bg-bgMain {
-  background-color: rgb(var(--shop-tint-rgb, 250 250 247)) !important;
+  background-color: #FFFFFF !important;
 }
 .bg-cardBg {
   background-color: #FFFFFF !important;
 }
 .border-shopSoft {
-  border-color: rgb(var(--shop-soft-rgb, 250 250 247)) !important;
+  border-color: rgb(var(--shop-soft-rgb, 255 247 238)) !important;
 }
 
 .minimal-input {
@@ -66,7 +69,7 @@ body {
 }
 .minimal-input:focus {
   outline: none;
-  border-bottom-color: #111111;
+  border-bottom-color: #0B0B0B;
 }
 
 /* Hide number input spin buttons */
@@ -80,14 +83,13 @@ input[type="number"] {
 }
 
 @theme inline {
-  --color-shop: var(--shop-hex);
   --font-serif: var(--font-display), Georgia, "Times New Roman", serif;
 }
 
 @theme {
-  --color-primary: #111111;
-  --color-secondary: #111111;
-  --color-tertiary: #F5EFE0;
+  --color-primary: #0B0B0B;
+  --color-secondary: #0B0B0B;
+  --color-tertiary: #FAF3DC;
   --animate-float: float 3s ease-in-out infinite;
   --animate-swing: swing 2.5s ease-in-out infinite;
   --animate-pop: pop 2s ease-in-out infinite;
@@ -145,3 +147,8 @@ input[type="number"] {
 }
 
 
+
+@keyframes shimmer {
+  from { transform: translateX(0) skewX(-20deg); }
+  to { transform: translateX(520%) skewX(-20deg); }
+}

@@ -12,7 +12,7 @@ const poppins = Poppins({
   display: "swap",
 });
 
-// Elegant display serif for titles; used through Tailwind's font-serif.
+// Elegant display serif for titles (elegant look); used through Tailwind's font-serif.
 const playfair = Playfair_Display({
   variable: "--font-display",
   subsets: ["latin"],
@@ -21,7 +21,7 @@ const playfair = Playfair_Display({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#111111",
+  themeColor: "#0B0B0B",
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
@@ -51,16 +51,22 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${poppins.variable} ${playfair.variable} h-full antialiased`}
     >
       <head>
         <link rel="manifest" href="/manifest.json" />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var c=localStorage.getItem('shop-card-color');if(c&&/^#[0-9a-f]{6}$/i.test(c)){var v=parseInt(c.slice(1,3),16)+' '+parseInt(c.slice(3,5),16)+' '+parseInt(c.slice(5,7),16);var s=document.documentElement.style;s.setProperty('--shop-card-rgb',v);s.setProperty('--shop-deep-rgb',v)}}catch(e){}`,
+          }}
+        />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
         <meta name="apple-mobile-web-app-title" content="Hidden Label" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
       </head>
-      <body className="min-h-full flex flex-col bg-[#FAFAF7] text-[#111111]">
+      <body className="min-h-full flex flex-col bg-white text-[#111111]">
         <div id="print-root" />
         {children}
         <PWAHandler />

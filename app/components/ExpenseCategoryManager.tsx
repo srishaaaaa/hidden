@@ -153,15 +153,15 @@ export default function ExpenseCategoryManager({ open, categories, usage, saving
         {/* Header */}
         <div className="px-5 pt-5 pb-4 border-b border-black/10 flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-shop/10 flex items-center justify-center">
-              <Tag className="w-5 h-5 text-[#111111]" />
+            <div className="w-10 h-10 rounded-xl bg-[#D4AF37]/10 flex items-center justify-center">
+              <Tag className="w-5 h-5 text-shop" />
             </div>
             <div>
               <h3 className="text-lg font-black text-black tracking-tight leading-tight">Manage Categories</h3>
               <p className="text-[11px] font-semibold text-black/55 mt-0.5">Add, rename or remove expense categories</p>
             </div>
           </div>
-          <button onClick={onClose} className="w-8 h-8 rounded-lg hover:bg-black/5 flex items-center justify-center cursor-pointer" aria-label="Close">
+          <button onClick={onClose} className="w-9 h-9 shrink-0 flex items-center justify-center rounded-xl border border-black/10 bg-white text-black hover:bg-[#A88426] hover:border-[#A88426] hover:text-white transition-colors cursor-pointer" aria-label="Close">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -174,12 +174,12 @@ export default function ExpenseCategoryManager({ open, categories, usage, saving
               onChange={(e) => setNewName(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && add()}
               placeholder="New category name, e.g. Festival decorations"
-              className="flex-1 bg-[#FAFAFA] border border-black/10 focus:border-shop rounded-xl px-3.5 py-2.5 text-sm font-semibold focus:outline-none"
+              className="flex-1 bg-[#FAFAFA] border border-black/10 focus:border-[#D4AF37] rounded-xl px-3.5 py-2.5 text-sm font-semibold focus:outline-none"
             />
             <button
               onClick={add}
               disabled={!newName.trim()}
-              className="px-4 rounded-xl bg-shop hover:bg-[#000000] disabled:opacity-40 text-white text-xs font-black uppercase tracking-wider flex items-center gap-1.5 cursor-pointer"
+              className="px-4 rounded-xl bg-[#A88426] hover:bg-[#8A6A1E] disabled:opacity-40 text-white text-xs font-black uppercase tracking-wider flex items-center gap-1.5 cursor-pointer"
             >
               <Plus className="w-4 h-4" /> Add
             </button>
@@ -214,14 +214,14 @@ export default function ExpenseCategoryManager({ open, categories, usage, saving
                           if (e.key === "Enter") commitRename(r);
                           if (e.key === "Escape") setEditingId(null);
                         }}
-                        className="w-full bg-[#FAFAFA] border border-shop rounded-lg px-2.5 py-1.5 text-sm font-bold focus:outline-none"
+                        className="w-full bg-[#FAFAFA] border border-[#A88426] rounded-lg px-2.5 py-1.5 text-sm font-bold focus:outline-none"
                       />
                     ) : (
                       <>
                         <div className="text-sm font-black text-black truncate">{r.name}</div>
                         <div className="text-[11px] font-semibold text-black/50 truncate">
                           {u.count > 0 ? `${u.count} expense${u.count === 1 ? "" : "s"} · ${inr(u.total)}` : r.original ? "No expenses yet" : "New category"}
-                          {renamed && <span className="text-[#111111]"> · was “{r.original}”</span>}
+                          {renamed && <span className="text-shop"> · was “{r.original}”</span>}
                         </div>
                       </>
                     )}
@@ -298,7 +298,7 @@ export default function ExpenseCategoryManager({ open, categories, usage, saving
             <button
               onClick={save}
               disabled={!dirty || saving}
-              className="px-5 py-2.5 rounded-xl bg-shop hover:bg-[#000000] disabled:opacity-40 text-white text-xs font-black uppercase tracking-wider cursor-pointer"
+              className="px-5 py-2.5 rounded-xl bg-[#A88426] hover:bg-[#8A6A1E] disabled:opacity-40 text-white text-xs font-black uppercase tracking-wider cursor-pointer"
             >
               {saving ? "Saving…" : "Save Changes"}
             </button>

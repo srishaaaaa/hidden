@@ -249,21 +249,21 @@ export default function AdminAnalyticsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAFAF7] text-[#111111] font-sans p-4 sm:p-8">
+    <div className="min-h-screen bg-white text-[#111111] font-sans p-4 sm:p-8">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-shop/20 shadow-xs">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-[#D4AF37]/20 shadow-xs">
           <div>
             <div className="flex items-center gap-2 mb-1">
               <Link
                 href="/pos"
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-gray-500 hover:text-[#111111] transition-colors"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-gray-500 hover:text-shop transition-colors"
               >
                 <ArrowLeft className="w-3.5 h-3.5" /> Back to POS Control Panel
               </Link>
             </div>
             <h1 className="text-xl sm:text-2xl font-black text-gray-950 tracking-tight flex items-center gap-2">
-              <BarChart2 className="w-6 h-6 text-[#111111]" />
+              <BarChart2 className="w-6 h-6 text-shop" />
               {BRAND_EN} — Realized Sales Analytics
             </h1>
             <p className="text-xs text-gray-500 mt-0.5">
@@ -282,19 +282,19 @@ export default function AdminAnalyticsPage() {
             </button>
             <button
               onClick={() => exportProductsExcel("filtered")}
-              className="px-3 py-2 bg-white hover:bg-shop/5 text-[#111111] text-xs font-bold rounded-xl border border-shop cursor-pointer"
+              className="px-3 py-2 bg-white hover:bg-[#D4AF37]/5 text-shop text-xs font-bold rounded-xl border border-[#A88426] cursor-pointer"
             >
               Products Excel (Filtered)
             </button>
             <button
               onClick={() => exportProductsExcel("all")}
-              className="px-3 py-2 bg-white hover:bg-shop/5 text-[#111111] text-xs font-bold rounded-xl border border-shop cursor-pointer"
+              className="px-3 py-2 bg-white hover:bg-[#D4AF37]/5 text-shop text-xs font-bold rounded-xl border border-[#A88426] cursor-pointer"
             >
               Products Excel (All)
             </button>
             <Link
               href="/admin/orders"
-              className="px-3.5 py-2 bg-gray-900 hover:bg-gray-800 text-white text-xs font-bold rounded-xl shadow-xs transition-colors"
+              className="px-3.5 py-2 bg-[#A88426] hover:bg-[#8A6A1E] text-white text-xs font-bold rounded-xl shadow-xs transition-colors"
             >
               Order History
             </Link>
@@ -336,7 +336,7 @@ export default function AdminAnalyticsPage() {
                   onClick={() => setPeriod(p)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                     period === p
-                      ? "bg-shop text-white shadow-xs"
+                      ? "bg-[#A88426] text-white shadow-xs"
                       : "text-gray-600 hover:text-gray-900"
                   }`}
                 >
@@ -355,7 +355,7 @@ export default function AdminAnalyticsPage() {
               <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">
                 Total Realized Revenue
               </span>
-              <div className="w-8 h-8 rounded-xl bg-[#F5EFE0] flex items-center justify-center text-[#111111]">
+              <div className="w-8 h-8 rounded-xl bg-[#FAF3DC] flex items-center justify-center text-shop">
                 <IndianRupee className="w-4 h-4" />
               </div>
             </div>
@@ -420,7 +420,7 @@ export default function AdminAnalyticsPage() {
               label: "Split",
               amount: pay.splitAmount,
               note: `${pay.splitBills} bill${pay.splitBills === 1 ? "" : "s"} · Cash ₹${formatINR(pay.splitCash)} + GPay ₹${formatINR(pay.splitGpay)}`,
-              cls: "bg-[#F5EFE0] text-[#111111]",
+              cls: "bg-[#FAF3DC] text-shop",
             },
           ].map((b) => (
             <div key={b.label} className="bg-white p-5 rounded-2xl border border-gray-200 shadow-xs flex flex-col justify-between">
@@ -512,7 +512,7 @@ export default function AdminAnalyticsPage() {
           {/* Tax Breakdown (GST vs Non-GST) */}
           <div className="bg-white p-5 rounded-2xl border border-gray-200 shadow-xs space-y-4">
             <h3 className="text-xs font-bold uppercase tracking-wider text-gray-500 flex items-center gap-1.5">
-              <Percent className="w-4 h-4 text-[#111111]" /> Tax &amp; Bill Classification
+              <Percent className="w-4 h-4 text-shop" /> Tax &amp; Bill Classification
             </h3>
             <div className="grid grid-cols-2 gap-3">
               <div className="bg-gray-50 p-3.5 rounded-xl border border-gray-100">
@@ -544,7 +544,7 @@ export default function AdminAnalyticsPage() {
                 Sum of finalized customer billing per calendar month
               </p>
             </div>
-            <span className="text-xs font-black text-[#111111] font-mono">
+            <span className="text-xs font-black text-shop font-mono">
               Peak: ₹{formatINR(maxMonthlyRevenue)}
             </span>
           </div>
@@ -555,13 +555,13 @@ export default function AdminAnalyticsPage() {
               const pct = maxMonthlyRevenue > 0 ? (rev / maxMonthlyRevenue) * 100 : 0;
               return (
                 <div key={m} className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end group">
-                  <span className="text-[9px] font-bold text-[#111111] opacity-0 group-hover:opacity-100 transition-opacity">
+                  <span className="text-[9px] font-bold text-shop opacity-0 group-hover:opacity-100 transition-opacity">
                     {rev > 0 ? `₹${Math.round(rev / 1000)}k` : ""}
                   </span>
                   <div
                     style={{ height: `${Math.max(pct, 4)}%` }}
                     className={`w-full rounded-t-md transition-all ${
-                      rev > 0 ? "bg-shop group-hover:brightness-90" : "bg-gray-100"
+                      rev > 0 ? "bg-[#A88426] group-hover:brightness-90" : "bg-gray-100"
                     }`}
                   />
                   <span className="text-[10px] font-semibold text-gray-400 group-hover:text-gray-900">

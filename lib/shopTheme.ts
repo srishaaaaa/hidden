@@ -1,11 +1,11 @@
 /**
  * Preferred Colour Theme = selected CARD COLOUR + WHITE.
  *
- * Defaults to Hidden Label black (#111111) with gold (#B8893E) accents.
+ * Defaults to Hidden Label black (#0B0B0B) with gold accents.
  * Driven by CSS variables holding raw RGB channels so Tailwind opacity modifiers keep working.
  */
 
-export const DEFAULT_CARD_COLOR = '#111111'
+export const DEFAULT_CARD_COLOR = '#0B0B0B'
 
 const THEME_CACHE_KEY = 'shop-card-color'
 
@@ -39,8 +39,6 @@ const mixWhite = ({ r, g, b }: Rgb, amount: number): Rgb => ({
   b: Math.round(b + (255 - b) * amount),
 })
 
-/** Slightly lighter sibling used for highlight/active accents. */
-const lighten = (rgb: Rgb) => mixWhite(rgb, 0.08)
 
 /** Readable text colour on top of the card colour (white unless very light). */
 export const contrastOn = (hex: string): '#FFFFFF' | '#111111' => {
@@ -55,13 +53,12 @@ export const applyShopTheme = (hex?: string) => {
   const base = hex && isValidHex(hex) ? hex : DEFAULT_CARD_COLOR
   const rgb = toRgb(base)
   const root = document.documentElement
-  root.style.setProperty('--shop-hex', normalizeHex(base))
   root.style.setProperty('--shop-card-rgb', channels(rgb))
-  root.style.setProperty('--shop-accent-rgb', channels(lighten(rgb)))
-  root.style.setProperty('--shop-soft-rgb', '250 250 247')
-  // Page background is ultra-light clean tint #FAFAF7
-  root.style.setProperty('--shop-tint-rgb', '250 250 247')
-  // Deep chrome uses black #111111
+  root.style.setProperty('--shop-accent-rgb', '212 175 55')
+  root.style.setProperty('--shop-soft-rgb', '255 247 238')
+  // Page background is ultra-light clean tint #FFF7EE
+  root.style.setProperty('--shop-tint-rgb', '255 247 238')
+  // Deep chrome uses ruby rose #0B0B0B
   root.style.setProperty('--shop-deep-rgb', channels(rgb))
   root.style.setProperty('--shop-on-card', contrastOn(base))
   try {
@@ -87,23 +84,30 @@ const toHex = ({ r, g, b }: Rgb) =>
 
 export const resolveCardSoftHex = (): string => toHex(mixWhite(toRgb(readCachedCardColor()), 0.85))
 
-export const NAMED_COLOR_PRESETS: { name: string; hex: string }[] = [
-  { name: 'Onyx Black', hex: '#111111' },
+export const CARD_COLOR_PRESETS = [
+  '#0B0B0B', // Black (primary)
+  '#1F1F1F', // Soft black
+  '#D4AF37', // Gold
+  '#111827', // Charcoal
+  '#B8893E', // Antique gold
+]
+
+/** Named colours offered in Store Settings. */
+export const CARD_COLOR_OPTIONS: { name: string; hex: string }[] = [
+  { name: 'Jet Black', hex: '#0B0B0B' },
+  { name: 'Onyx', hex: '#1F1F1F' },
+  { name: 'Charcoal', hex: '#27272A' },
+  { name: 'Royal Gold', hex: '#D4AF37' },
   { name: 'Antique Gold', hex: '#B8893E' },
-  { name: 'Charcoal', hex: '#2B2B2B' },
-  { name: 'Midnight Navy', hex: '#0F172A' },
-  { name: 'Burgundy', hex: '#6B1D3A' },
-  { name: 'Ruby Rose', hex: '#A4164E' },
+  { name: 'Midnight Navy', hex: '#14213D' },
+  { name: 'Deep Maroon', hex: '#5E0B2B' },
   { name: 'Emerald', hex: '#0F5132' },
-  { name: 'Royal Purple', hex: '#5B2A91' },
-  { name: 'Peacock Blue', hex: '#0E6377' },
-];
+  { name: 'Bronze', hex: '#8A5A2B' },
+]
 
-export const CARD_COLOR_PRESETS = NAMED_COLOR_PRESETS.map((c) => c.hex);
-
-/** Darken (amount 0-1 towards black) or lighten (negative amount towards white) a hex colour. */
+/** Lightens (amount > 0, towards white) or darkens (amount < 0, towards black) a hex colour. */
 export const shadeHex = (hex: string, amount: number): string => {
-  const { r, g, b } = toRgb(hex);
-  const f = (n: number) => Math.round(amount >= 0 ? n * (1 - amount) : n + (255 - n) * -amount);
-  return toHex({ r: f(r), g: f(g), b: f(b) });
-};
+  const { r, g, b } = toRgb(hex)
+  const mix = (c: number) => Math.round(amount >= 0 ? c + (255 - c) * amount : c * (1 + amount))
+  return toHex({ r: mix(r), g: mix(g), b: mix(b) })
+}

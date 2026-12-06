@@ -317,21 +317,21 @@ export default function AdminAdvanceOrdersPage() {
 
   // ─── Render ─────────────────────────────────────────────────────────────────
   return (
-    <div className="min-h-screen bg-[#FAFAF7] text-[#111111] font-sans p-4 sm:p-8">
+    <div className="min-h-screen bg-white text-[#111111] font-sans p-4 sm:p-8">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-shop/20 shadow-xs">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-[#D4AF37]/20 shadow-xs">
           <div>
             <div className="flex items-center gap-2 mb-1">
               <Link
                 href="/pos"
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-gray-500 hover:text-[#111111] transition-colors"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-gray-500 hover:text-shop transition-colors"
               >
                 <ArrowLeft className="w-3.5 h-3.5" /> Back to POS Control Panel
               </Link>
             </div>
             <h1 className="text-xl sm:text-2xl font-black text-gray-950 tracking-tight flex items-center gap-2">
-              <Clock className="w-6 h-6 text-[#111111]" />
+              <Clock className="w-6 h-6 text-shop" />
               {BRAND_EN} — Advance Orders &amp; Deposits
             </h1>
             <p className="text-xs text-gray-500 mt-0.5">
@@ -362,7 +362,7 @@ export default function AdminAdvanceOrdersPage() {
             </Link>
             <Link
               href="/admin/analytics"
-              className="px-3.5 py-2 bg-shop hover:bg-[#B8893E] text-white text-xs font-bold rounded-xl shadow-xs transition-colors"
+              className="px-3.5 py-2 bg-[#A88426] hover:bg-[#D4AF37] text-white text-xs font-bold rounded-xl shadow-xs transition-colors"
             >
               Analytics
             </Link>
@@ -442,7 +442,7 @@ export default function AdminAdvanceOrdersPage() {
               placeholder="Search by ID, customer name, or phone..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 text-xs border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-shop/20 focus:border-shop"
+              className="w-full pl-9 pr-4 py-2 text-xs border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/20 focus:border-[#D4AF37]"
             />
           </div>
 
@@ -494,7 +494,7 @@ export default function AdminAdvanceOrdersPage() {
                         <p className="text-xs text-gray-500 max-w-sm">{fetchError}</p>
                         <button
                           onClick={() => loadData()}
-                          className="px-4 py-2 bg-shop text-white text-xs font-bold rounded-xl hover:bg-[#B8893E] transition-colors cursor-pointer"
+                          className="px-4 py-2 bg-[#A88426] text-white text-xs font-bold rounded-xl hover:bg-[#D4AF37] transition-colors cursor-pointer"
                         >
                           Retry
                         </button>
@@ -572,7 +572,7 @@ export default function AdminAdvanceOrdersPage() {
                             )}
                             <Link
                               href={`/advance/${(a as any).invoiceNo || a.invoice_no || a.id}`}
-                              className="inline-flex items-center gap-1 px-2.5 py-1 bg-[#F5EFE0] hover:bg-[#EADFC4] text-[#111111] text-xs font-bold rounded-lg transition-colors"
+                              className="inline-flex items-center gap-1 px-2.5 py-1 bg-[#FAF3DC] hover:bg-[#F1E2B0] text-shop text-xs font-bold rounded-lg transition-colors"
                             >
                               <FileText className="w-3.5 h-3.5" /> Receipt
                             </Link>
@@ -613,7 +613,7 @@ export default function AdminAdvanceOrdersPage() {
                   setShowInvoice(true);
                   setInvoiceOrder(completionPopup.order);
                 }}
-                className="flex-1 px-4 py-2 bg-shop hover:bg-[#B8893E] text-white text-xs font-bold rounded-xl transition-colors cursor-pointer"
+                className="flex-1 px-4 py-2 bg-[#A88426] hover:bg-[#D4AF37] text-white text-xs font-bold rounded-xl transition-colors cursor-pointer"
               >
                 View Invoice
               </button>

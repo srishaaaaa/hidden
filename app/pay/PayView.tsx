@@ -91,7 +91,7 @@ export default function PayView({
   const ss = String(secondsLeft % 60).padStart(2, "0");
 
   return (
-    <main className="min-h-screen bg-[#F3EEE2] px-4 py-6 sm:py-10">
+    <main className="min-h-screen bg-white px-4 py-6 sm:py-10">
       <div className="mx-auto w-full max-w-sm overflow-hidden rounded-3xl bg-white shadow-xl">
         {/* Header */}
         <div className="bg-[#2B1A20] px-6 py-6 text-center">
@@ -143,7 +143,7 @@ export default function PayView({
                 New QR in <b className="text-black">{mm}:{ss}</b>.
               </p>
 
-              <a href={apps!.any} className="block text-center text-xs font-bold text-[#111111] underline">
+              <a href={apps!.any} className="block text-center text-xs font-bold text-shop underline">
                 Open in another UPI app
               </a>
             </>

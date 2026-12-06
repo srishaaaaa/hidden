@@ -2,7 +2,8 @@
 
 import { useEffect } from "react";
 import { applyShopProfile, isProfileStale, profileFromSettings } from "@/lib/brand";
-import { applyShopTheme, readCachedCardColor } from "@/lib/shopTheme";
+import { applyShopTheme } from "@/lib/shopTheme";
+import { prefsFromRow, rowHasPrefs, savePrefsLocal } from "@/lib/shopPrefs";
 import { fetchStoreSettings } from "@/app/pos/actions";
 
 /**
@@ -15,12 +16,12 @@ export default function ShopProfileSync() {
     // Customer-facing payment page reads its own details; never reload it.
     if (/^\/(pay|coupon)(\/|$)/.test(window.location.pathname)) return;
     let cancelled = false;
-    applyShopTheme(readCachedCardColor());
     (async () => {
       try {
         const row = await fetchStoreSettings();
         if (cancelled || !row) return;
-        applyShopTheme((row as any).card_color || (row as any).cardColor);
+        if (row.card_color) applyShopTheme(row.card_color);
+        if (rowHasPrefs(row)) savePrefsLocal(prefsFromRow(row));
         const profile = profileFromSettings(row);
         const stale = isProfileStale(profile);
         applyShopProfile(profile);

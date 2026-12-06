@@ -1,6 +1,8 @@
 "use server";
 
+import { randomBytes, scryptSync, timingSafeEqual } from "crypto";
 import { dbStore } from "@/lib/dbStore";
+import type { ShopPrefs } from "@/lib/shopPrefs";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase";
 import { measurementStore } from "@/lib/measurementStore";
 import type { ActionResult, MeasurementOption, MeasurementOrder, MeasurementOrderInput, MeasurementStatus, OptionKind } from "@/lib/measurements";
@@ -13,58 +15,94 @@ function serialize<T>(data: T): T {
   return JSON.parse(JSON.stringify(data));
 }
 
-export async function verifyPasscode(enteredPasscode: string): Promise<{ success: boolean; role?: 'staff' | 'admin' }> {
-  // Passcodes live (hashed) in the database and can be changed in Settings. If the database can't be
-  // reached, fall back to the ADMIN_PASSCODE / STAFF_PASSCODE environment values below.
-  if (isSupabaseConfigured) {
-    try {
-      const { data, error } = await supabase.rpc('verify_passcode', { p_code: (enteredPasscode || '').replace(/\s/g, '') });
-      if (!error) {
-        if (data === 'admin' || data === 'staff') return { success: true, role: data };
-        return { success: false };
-      }
-    } catch {
-      // fall through to the environment passcodes
-    }
-  }
-  const adminPasscode = process.env.ADMIN_PASSCODE || "admin123";
-  const staffPasscode = process.env.STAFF_PASSCODE || process.env.NEXT_PUBLIC_STAFF_PASSCODE || "staff123";
+const MISSING_COLUMNS_HINT =
+  "The database is missing the new settings columns. Run the \"J. SETTINGS\" part of supabase_NEW_PROJECT_SETUP.sql in the Supabase SQL Editor.";
 
-  const normalizedEntered = enteredPasscode.replace(/\s/g, "");
+const hashPasscode = (passcode: string) => {
+  const salt = randomBytes(16).toString("hex");
+  return `${salt}$${scryptSync(passcode, salt, 32).toString("hex")}`;
+};
 
-  if (normalizedEntered === adminPasscode) {
-    return { success: true, role: 'admin' };
-  }
-  if (normalizedEntered === staffPasscode) {
-    return { success: true, role: 'staff' };
-  }
+const matchesHash = (passcode: string, stored: string) => {
+  const [salt, hash] = (stored || "").split("$");
+  if (!salt || !hash) return false;
+  const a = scryptSync(passcode, salt, 32);
+  const b = Buffer.from(hash, "hex");
+  return a.length === b.length && timingSafeEqual(a, b);
+};
 
-  return { success: false };
+/** Passcodes changed in Store Settings live (hashed) in the database; otherwise the env values apply. */
+async function readPasscodeHashes(): Promise<{ admin: string; staff: string }> {
+  if (!isSupabaseConfigured) return { admin: "", staff: "" };
+  try {
+    const { data } = await supabase.from("store_settings").select("admin_passcode_hash, staff_passcode_hash").eq("id", 1).maybeSingle();
+    return { admin: (data as any)?.admin_passcode_hash || "", staff: (data as any)?.staff_passcode_hash || "" };
+  } catch {
+    return { admin: "", staff: "" };
+  }
 }
 
+async function roleForPasscode(entered: string): Promise<"staff" | "admin" | null> {
+  const normalized = entered.replace(/\s/g, "");
+  if (!normalized) return null;
+  const hashes = await readPasscodeHashes();
+  const adminEnv = process.env.ADMIN_PASSCODE || "admin123";
+  const staffEnv = process.env.STAFF_PASSCODE || process.env.NEXT_PUBLIC_STAFF_PASSCODE || "staff123";
+  if (hashes.admin ? matchesHash(normalized, hashes.admin) : normalized === adminEnv) return "admin";
+  if (hashes.staff ? matchesHash(normalized, hashes.staff) : normalized === staffEnv) return "staff";
+  return null;
+}
+
+export async function verifyPasscode(enteredPasscode: string): Promise<{ success: boolean; role?: 'staff' | 'admin' }> {
+  const role = await roleForPasscode(enteredPasscode);
+  return role ? { success: true, role } : { success: false };
+}
+
+/** Changes the admin or staff passcode. The current ADMIN passcode must be supplied. */
 export async function changePasscode(
-  target: 'admin' | 'staff',
-  newPasscode: string,
+  target: "staff" | "admin",
   currentAdminPasscode: string,
+  newPasscode: string,
 ): Promise<{ success: boolean; error?: string }> {
-  if (!isSupabaseConfigured) return { success: false, error: 'Database not connected' };
-  const clean = (v: string) => (v || '').replace(/\s/g, '');
-  try {
-    const { error } = await supabase.rpc('change_passcode', {
-      p_target: target,
-      p_new: newPasscode || '',
-      p_admin_current: clean(currentAdminPasscode),
-    });
-    if (error) {
-      if (/function .*change_passcode|schema cache/i.test(error.message)) {
-        return { success: false, error: 'Passcode storage is not set up yet. Run supabase_settings_extras.sql in Supabase.' };
-      }
-      return { success: false, error: error.message };
-    }
-    return { success: true };
-  } catch (err: any) {
-    return { success: false, error: err?.message || 'Could not change the passcode' };
+  if ((await roleForPasscode(currentAdminPasscode)) !== "admin") {
+    return { success: false, error: "The current admin passcode is incorrect." };
   }
+  const next = (newPasscode || "").trim();
+  if (next.length < 4 || /\s/.test(next)) {
+    return { success: false, error: "The new passcode needs at least 4 characters and no spaces." };
+  }
+  if (!isSupabaseConfigured) return { success: false, error: "Database not connected" };
+  // Admin and staff must never share one passcode.
+  const other = await roleForPasscode(next);
+  if (other && other !== target) {
+    return { success: false, error: `That passcode is already used for ${other}. Choose a different one.` };
+  }
+  const column = target === "admin" ? "admin_passcode_hash" : "staff_passcode_hash";
+  const { error } = await supabase.from("store_settings").update({ [column]: hashPasscode(next) }).eq("id", 1);
+  if (error) {
+    return { success: false, error: /column|schema cache/i.test(error.message) ? MISSING_COLUMNS_HINT : error.message };
+  }
+  return { success: true };
+}
+
+/** Saves the billing defaults and stock-alert switches (shared by every device). */
+export async function saveShopPrefs(prefs: ShopPrefs): Promise<{ success: boolean; error?: string }> {
+  if (!isSupabaseConfigured) return { success: false, error: "Database not connected" };
+  const { error } = await supabase
+    .from("store_settings")
+    .update({
+      gst_default: prefs.gstDefault,
+      tax_mode: prefs.taxMode,
+      gst_rate: prefs.gstRate,
+      low_stock_alarm: prefs.lowStockAlarm,
+      alarm_sound: prefs.alarmSound,
+      low_stock_default: prefs.defaultStockLimit,
+    })
+    .eq("id", 1);
+  if (error) {
+    return { success: false, error: /column|schema cache/i.test(error.message) ? MISSING_COLUMNS_HINT : error.message };
+  }
+  return { success: true };
 }
 
 // Categories
@@ -338,9 +376,21 @@ export async function setAdvanceOrderStatus(id: string, status: AdvanceOrderStat
   return await dbStore.updateAdvanceOrderStatus(id, status);
 }
 
-export async function setAdvanceDeliveryDate(id: string, date: string): Promise<void> {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date || '')) throw new Error('Pick a valid delivery date');
-  return await dbStore.updateAdvanceDeliveryDate(id, date);
+/** Changes the expected delivery date (YYYY-MM-DD) of an advance order. */
+export async function setAdvanceDeliveryDate(id: string, date: string): Promise<{ success: boolean; error?: string }> {
+  if (!isSupabaseConfigured) return { success: false, error: "Database not connected" };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return { success: false, error: "Pick a valid date" };
+  const isUuidLike = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+  const q = supabase.from("advance_orders").update({ expected_delivery_date: date });
+  const { error } = await (isUuidLike ? q.or(`id.eq.${id},deposit_id.eq.${id}`) : q.eq("deposit_id", id));
+  if (error) return { success: false, error: error.message };
+  // Keep the mirrored row in orders in step (best effort; older databases may not have the column).
+  try {
+    await supabase.from("orders").update({ delivery_date: date }).eq("invoice_no", id);
+  } catch {
+    // ignore
+  }
+  return { success: true };
 }
 
 export async function cancelAdvanceOrder(id: string): Promise<void> {
@@ -504,6 +554,10 @@ export async function fetchStoreSettings() {
   if (!isSupabaseConfigured) return null;
   try {
     const { data } = await supabase.from('store_settings').select('*').limit(1).single();
+    if (data) {
+      delete (data as any).admin_passcode_hash;
+      delete (data as any).staff_passcode_hash;
+    }
     return serialize(data);
   } catch {
     return null;
@@ -569,6 +623,7 @@ export async function saveStoreSettings(settings: {
     return { success: false, error: err?.message || 'Failed to save settings' };
   }
 }
+
 
 // Measurements (errors are returned, not thrown, so production shows the real message)
 async function guard<T>(fn: () => Promise<T>): Promise<ActionResult<T>> {

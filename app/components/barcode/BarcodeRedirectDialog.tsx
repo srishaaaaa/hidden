@@ -23,27 +23,27 @@ export const BarcodeRedirectDialog: React.FC<BarcodeRedirectDialogProps> = ({
       onClick={(e) => {
         if (e.target === e.currentTarget) handleCancel()
       }}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#2B0A16]/70 backdrop-blur-xs p-4 animate-in fade-in duration-150"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4 animate-in fade-in duration-150"
     >
       <div className="bg-white rounded-3xl w-full max-w-sm border border-[#F3F4F6] shadow-2xl overflow-hidden flex flex-col animate-in zoom-in-95 duration-150">
         {/* Header */}
-        <div className="bg-gradient-to-r from-shop to-[#5E0B2B] p-4 border-b border-[#C9A063]/40 flex items-center justify-between text-white">
+        <div className="bg-gradient-to-br from-[#FBF3DE] via-white to-[#F6E7BF] p-4 border-b border-[#D4AF37]/30 flex items-center justify-between text-black">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-[#000000] border border-shop flex items-center justify-center text-white shrink-0 shadow-sm">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#F6E3B4] via-[#D4AF37] to-[#A88426] flex items-center justify-center text-black shrink-0 shadow-md shadow-[#D4AF37]/20">
               <ScanBarcode size={20} />
             </div>
             <div className="flex-1 min-w-0">
-              <h3 className="text-base font-serif font-semibold tracking-normal text-white">
+              <h3 className="text-base font-black tracking-tight text-black">
                 Barcode Scanned
               </h3>
-              <p className="text-[11px] font-mono font-medium text-[#F6E3B4] truncate mt-0.5">
+              <p className="text-[11px] font-mono font-bold text-[#8A6A1E] truncate mt-0.5">
                 {pendingBarcode}
               </p>
             </div>
           </div>
           <button
             onClick={handleCancel}
-            className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors cursor-pointer"
+            className="w-8 h-8 rounded-xl border border-black/10 bg-white flex items-center justify-center text-black hover:bg-[#A88426] hover:text-white transition-colors cursor-pointer"
           >
             <X size={16} />
           </button>
@@ -76,7 +76,7 @@ export const BarcodeRedirectDialog: React.FC<BarcodeRedirectDialogProps> = ({
           <button
             type="button"
             onClick={handleConfirm}
-            className="px-5 py-2 text-xs font-semibold rounded-xl bg-shop border border-shop text-white hover:bg-[#000000] transition-all shadow-md flex items-center gap-1.5 cursor-pointer hover:scale-[1.02]"
+            className="px-5 py-2 text-xs font-semibold rounded-xl bg-[#A88426] border border-[#A88426] text-white hover:bg-[#8A6A1E] transition-all shadow-md flex items-center gap-1.5 cursor-pointer hover:scale-[1.02]"
           >
             <ShoppingCart size={14} />
             <span>Go to Billing</span>
