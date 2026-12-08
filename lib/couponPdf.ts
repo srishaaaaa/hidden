@@ -1,21 +1,22 @@
-/** Premium black-and-gold coupon ticket PDF, shared by the public coupon page. Uses only built-in PDF fonts (no ₹ glyph, so "Rs."). */
+/** Black, gold and crimson hang-tag coupon PDF, shared by the public coupon page. Uses only built-in PDF fonts (no ₹ glyph, so "Rs."). */
 
-export type CouponShop = { name: string; phone: string; address: string; instagram: string };
+export type CouponShop = { name: string; tagline?: string; phone: string; address: string; instagram: string };
 export type CouponPdfData = { code: string; percentage: number; minOrder: number; expiry: string | null; personal: boolean };
 
 const PAGE = "#050505";
-const INK = "#0E0E0E";
-const PANEL = "#000000";
+const INK = "#0B0A09"; // keep in step with the logo background in CouponView
 const GOLD = "#D4AF37";
-const GOLD_DEEP = "#A88426";
-const GOLD_SOFT = "#E9CC8E";
-const MUTED = "#A1A1AA";
+const GOLD_DEEP = "#8A6C1F";
+const GOLD_SOFT = "#F0DAA0";
+const IVORY = "#F3EAD3";
+const CRIMSON = "#A3202B";
+const MUTED = "#A8A193";
 
 const fmtDate = (iso: string) =>
   new Date(`${iso}T12:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
 const inr = (n: number) => n.toLocaleString("en-IN", { maximumFractionDigits: 0 });
 
-/** Draws the coupon as a vector PDF ticket (210 × 105 mm). `logo` is a JPEG/PNG data URL or null. */
+/** Draws the coupon as a vector PDF hang tag (210 × 105 mm). `logo` is a JPEG/PNG data URL or null. */
 export function buildCouponPdf(JsPDF: typeof import("jspdf").jsPDF, shop: CouponShop, c: CouponPdfData, customerName: string, logo: string | null) {
   const doc = new JsPDF({ orientation: "landscape", unit: "mm", format: [210, 105] });
   const W = 210;
@@ -27,138 +28,153 @@ export function buildCouponPdf(JsPDF: typeof import("jspdf").jsPDF, shop: Coupon
     doc.text(text, cx - w / 2, y, { charSpace: space });
   };
   const diamond = (x: number, y: number, r: number) => {
-    doc.setFillColor(GOLD);
-    doc.triangle(x - r, y, x, y - r, x + r, y, "F");
-    doc.triangle(x - r, y, x, y + r, x + r, y, "F");
+    doc.setFillColor(CRIMSON);
+    doc.setDrawColor(GOLD);
+    doc.setLineWidth(0.2);
+    doc.lines([[r, -r], [r, r], [-r, r], [-r, -r]], x - r, y, [1, 1], "FD", true);
+  };
+  const rule = (x1: number, y1: number, x2: number, y2: number, colour = GOLD_DEEP, width = 0.2) => {
+    doc.setDrawColor(colour);
+    doc.setLineWidth(width);
+    doc.line(x1, y1, x2, y2);
+  };
+  // Tag outline with the two left corners clipped, inset by `d` from the outer edge.
+  const tag = (d: number, style: "F" | "S" | "FD") => {
+    const l = 9 + d;
+    const t = 7 + d;
+    const r = W - 7 - d;
+    const b = H - 7 - d;
+    const cut = 15 - d * 0.6;
+    const pts: [number, number][] = [[l + cut, t], [r, t], [r, b], [l + cut, b], [l, b - cut], [l, t + cut]];
+    const steps = pts.slice(1).map((p, i) => [p[0] - pts[i][0], p[1] - pts[i][1]]);
+    doc.lines(steps, pts[0][0], pts[0][1], [1, 1], style, true);
   };
 
-  // Page + ticket body with a double gold frame
+  // Page and tag with a double gold rule
   doc.setFillColor(PAGE);
   doc.rect(0, 0, W, H, "F");
   doc.setFillColor(INK);
   doc.setDrawColor(GOLD);
-  doc.setLineWidth(0.7);
-  doc.roundedRect(6, 6, W - 12, H - 12, 5, 5, "FD");
+  doc.setLineWidth(0.8);
+  tag(0, "FD");
   doc.setDrawColor(GOLD_DEEP);
   doc.setLineWidth(0.25);
-  doc.roundedRect(8.2, 8.2, W - 16.4, H - 16.4, 3.8, 3.8, "S");
+  tag(2.4, "S");
 
-  // Left panel
-  const panelW = 66;
-  doc.setFillColor(PANEL);
-  doc.roundedRect(8.2, 8.2, panelW - 2.2, H - 16.4, 3.8, 3.8, "F");
-  doc.rect(6 + panelW - 6, 8.2, 6, H - 16.4, "F");
+  // Eyelet and crimson cord
+  const eyeX = 18;
+  const eyeY = H / 2;
+  doc.setFillColor(PAGE);
   doc.setDrawColor(GOLD);
-  doc.setLineWidth(0.3);
-  doc.roundedRect(11, 11, panelW - 10, H - 22, 3, 3, "S");
+  doc.setLineWidth(1.1);
+  doc.circle(eyeX, eyeY, 2.6, "FD");
+  doc.setDrawColor(CRIMSON);
+  doc.setLineWidth(0.55);
+  // One soft loop: out over the top of the tag's edge and back underneath.
+  doc.lines([[-5, -7, -15, -7, -15, 0]], eyeX, eyeY, [1, 1], "S");
+  doc.lines([[0, 7, 10, 7, 15, 0]], eyeX - 15, eyeY, [1, 1], "S");
 
-  const cx = 6 + panelW / 2;
-  if (logo) {
-    doc.setFillColor("#000000");
-    doc.circle(cx, 36, 20.5, "F");
-    doc.addImage(logo, "JPEG", cx - 14, 22, 28, 28);
-    doc.setDrawColor(GOLD);
-    doc.setLineWidth(0.6);
-    doc.circle(cx, 36, 20.5, "S");
-    doc.setLineWidth(0.2);
-    doc.circle(cx, 36, 22, "S");
-  }
-  doc.setTextColor(GOLD_SOFT);
-  doc.setFont("times", "bold");
-  const nameLines = doc.splitTextToSize(shop.name.toUpperCase(), panelW - 16);
-  doc.setFontSize(nameLines.length > 1 ? 10.5 : 12);
-  doc.text(nameLines, cx, 66, { align: "center", lineHeightFactor: 1.15 });
-  diamond(cx - 12, H - 18.4, 0.9);
-  diamond(cx + 12, H - 18.4, 0.9);
+  // Left panel: logo, shop name, tagline
+  const cx = 50;
   doc.setFont("helvetica", "bold");
   doc.setFontSize(6.2);
   doc.setTextColor(GOLD);
-  spaced("PRIVILEGE", cx, H - 17.4, 0.9);
-
-  // Perforation with notches
-  const cutX = 6 + panelW;
-  doc.setDrawColor(GOLD);
-  doc.setLineWidth(0.35);
-  doc.setLineDashPattern([1.4, 1.4], 0);
-  doc.line(cutX, 13, cutX, H - 13);
-  doc.setLineDashPattern([], 0);
-  doc.setFillColor(PAGE);
-  doc.circle(cutX, 6, 4.2, "F");
-  doc.circle(cutX, H - 6, 4.2, "F");
-  doc.setDrawColor(GOLD);
-  doc.setLineWidth(0.7);
-  doc.circle(cutX, 6, 4.2, "S");
-  doc.circle(cutX, H - 6, 4.2, "S");
-
-  // Right content
-  const x0 = cutX + 10;
-  const right = W - 15;
-  doc.setTextColor(GOLD);
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(7.5);
-  doc.text(c.personal ? "A PERSONAL PRIVILEGE" : "EXCLUSIVE PRIVILEGE", x0, 20, { charSpace: 1 });
-  if (customerName) {
-    doc.setFont("times", "italic");
-    doc.setFontSize(11.5);
-    doc.setTextColor(GOLD_SOFT);
-    doc.text(`Specially for ${customerName}`, right, 20, { align: "right" });
+  spaced("PRIVILEGE CARD", cx, 18, 1.2);
+  if (logo) {
+    doc.addImage(logo, "JPEG", cx - 17, 23.5, 34, 34);
+    doc.setDrawColor(GOLD);
+    doc.setLineWidth(0.4);
+    doc.circle(cx, 40.5, 18.3, "S");
+    doc.setDrawColor(GOLD_DEEP);
+    doc.setLineWidth(0.15);
+    doc.circle(cx, 40.5, 20, "S");
   }
-  doc.setDrawColor(GOLD_DEEP);
-  doc.setLineWidth(0.2);
-  doc.line(x0, 23.5, right, 23.5);
-
-  doc.setFont("times", "bold");
-  doc.setTextColor(GOLD);
-  doc.setFontSize(48);
-  doc.text(`${c.percentage}%`, x0, 44);
-  const pctW = doc.getTextWidth(`${c.percentage}%`);
-  doc.setFontSize(22);
-  doc.setTextColor("#FFFFFF");
-  doc.text("OFF", x0 + pctW + 3, 44);
-
-  doc.setFont("helvetica", "normal");
-  doc.setTextColor(MUTED);
+  doc.setFont("times", "normal");
+  doc.setTextColor(GOLD_SOFT);
+  let size = 15;
+  doc.setFontSize(size);
+  const name = shop.name.toUpperCase();
+  // Shrink long shop names until they fit the panel with their letter spacing.
+  while (size > 8 && doc.getTextWidth(name) + 0.9 * (name.length - 1) > 52) doc.setFontSize(--size);
+  spaced(name, cx, 70, 0.9);
+  if (shop.tagline) {
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(5.6);
+    doc.setTextColor(MUTED);
+    spaced(shop.tagline.toUpperCase(), cx, 76, 0.8);
+  }
+  rule(cx - 17, 81.5, cx - 3, 81.5);
+  rule(cx + 3, 81.5, cx + 17, 81.5);
+  diamond(cx, 81.5, 1.1);
+  doc.setFont("times", "italic");
   doc.setFontSize(9.5);
-  doc.text(c.minOrder > 0 ? `on your purchase of Rs. ${inr(c.minOrder)} and above` : "on your next purchase", x0, 51.5);
+  doc.setTextColor(IVORY);
+  doc.text(doc.splitTextToSize(customerName ? `Reserved for ${customerName}` : "With our compliments", 54)[0], cx, 89, { align: "center" });
 
-  // Code box
-  doc.setFillColor("#151515");
-  doc.setDrawColor(GOLD);
-  doc.setLineWidth(0.5);
-  doc.setLineDashPattern([1.8, 1.2], 0);
-  doc.roundedRect(x0, 57, right - x0, 15, 2.5, 2.5, "FD");
+  // Stitched divider
+  doc.setLineDashPattern([1.4, 1.2], 0);
+  rule(80, 13, 80, H - 13, GOLD, 0.3);
   doc.setLineDashPattern([], 0);
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(6.5);
-  doc.setTextColor(GOLD_DEEP);
-  doc.text("PRIVILEGE CODE", x0 + 5, 62.3, { charSpace: 0.7 });
-  doc.setFont("courier", "bold");
-  doc.setFontSize(17);
-  doc.setTextColor("#FFFFFF");
-  doc.text(c.code, x0 + 5, 69.2, { charSpace: 1.3 });
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(7.5);
-  doc.setTextColor(GOLD);
-  doc.text(c.expiry ? `VALID TILL ${fmtDate(c.expiry).toUpperCase()}` : "NO EXPIRY", right - 5, 66.5, { align: "right", charSpace: 0.3 });
 
-  // Terms + contact
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(6.8);
-  doc.setTextColor(MUTED);
-  const terms = [
-    "Present this code at the billing counter to redeem.",
-    c.personal ? "Valid only for the mobile number it was sent to." : "Cannot be combined with other offers.",
-  ];
-  doc.text(terms, x0, 78, { lineHeightFactor: 1.4 });
-  doc.setDrawColor(GOLD_DEEP);
-  doc.setLineWidth(0.2);
-  doc.line(x0, 84, right, 84);
+  // Offer, centred in the right-hand panel
+  const left = 90;
+  const right = W - 17;
+  const mid = (left + right) / 2;
+  doc.setFont("helvetica", "bold");
   doc.setFontSize(7);
-  doc.setTextColor("#D4D4D8");
-  const contact = [shop.address, [shop.phone && `Ph: ${shop.phone}`, shop.instagram && `Instagram: @${shop.instagram}`].filter(Boolean).join("   ·   ")]
+  doc.setTextColor(GOLD);
+  spaced(c.personal ? "A PERSONAL PRIVILEGE" : "AN EXCLUSIVE PRIVILEGE", mid, 18, 1.3);
+
+  const pct = String(c.percentage);
+  doc.setFont("times", "normal");
+  doc.setFontSize(62);
+  const numW = doc.getTextWidth(pct);
+  doc.setFontSize(20);
+  const sideW = doc.getTextWidth("OFF") + 2.4;
+  const startX = mid - (numW + 4 + sideW) / 2;
+  doc.setTextColor(GOLD);
+  doc.setFontSize(62);
+  doc.text(pct, startX, 40);
+  doc.setFontSize(26);
+  doc.text("%", startX + numW + 4, 31);
+  doc.setFontSize(18);
+  doc.setTextColor(IVORY);
+  doc.text("OFF", startX + numW + 4, 40, { charSpace: 1.2 });
+
+  doc.setFont("times", "italic");
+  doc.setFontSize(10.5);
+  doc.setTextColor(MUTED);
+  doc.text(c.minOrder > 0 ? `on your purchase of Rs. ${inr(c.minOrder)} and above` : "on your next purchase with us", mid, 48, { align: "center" });
+
+  // Code band
+  doc.setFillColor("#16120B");
+  doc.rect(left, 53, right - left, 18, "F");
+  rule(left, 53, right, 53, GOLD, 0.35);
+  rule(left, 71, right, 71, GOLD, 0.35);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(6);
+  doc.setTextColor(GOLD);
+  spaced("PRIVILEGE CODE", mid, 58.5, 1);
+  doc.setFont("courier", "bold");
+  doc.setFontSize(19);
+  doc.setTextColor(GOLD_SOFT);
+  spaced(c.code, mid, 67, 1.4);
+
+  // Validity, terms, contact
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(7);
+  doc.setTextColor(IVORY);
+  spaced(c.expiry ? `VALID TILL ${fmtDate(c.expiry).toUpperCase()}` : "NO EXPIRY", mid, 77.5, 0.6);
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(6.5);
+  doc.setTextColor(MUTED);
+  const terms = `Present this code at the billing counter. ${c.personal ? "Valid only for the mobile number it was sent to." : "Cannot be combined with other offers."}`;
+  doc.text(terms, mid, 82.5, { align: "center" });
+  rule(left, 85.5, right, 85.5);
+  const contact = [shop.address, [shop.phone && `Ph: ${shop.phone}`, shop.instagram && `Instagram: @${shop.instagram}`].filter(Boolean).join("   |   ")]
     .filter(Boolean)
-    .map((l) => doc.splitTextToSize(l as string, right - x0)[0]);
-  doc.text(contact, x0, 88.5, { lineHeightFactor: 1.45 });
+    .map((l) => doc.splitTextToSize(l as string, right - left)[0]);
+  doc.text(contact, mid, 89.5, { align: "center", lineHeightFactor: 1.4 });
 
   return doc;
 }
