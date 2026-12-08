@@ -216,6 +216,7 @@ type CatalogItem = {
   showInBilling?: boolean;
   variantName?: string; // set on billing-only entries expanded from a variant
   baseId?: string; // billing-only entries: the catalog id of the parent product
+  createdAt?: string;
 };
 
 // Variant row while editing the product form (text inputs keep blanks as blanks).
@@ -719,11 +720,6 @@ export default function POSBilling() {
   >("date");
   const [expenseSortOrder, setExpenseSortOrder] = useState<"asc" | "desc">("desc");
 
-  const [inventorySortField, setInventorySortField] = useState<
-    "name" | "price" | "gst"
-  >("name");
-  const [inventorySortOrder, setInventorySortOrder] = useState<"asc" | "desc">("asc");
-
   const [orderSortField, setOrderSortField] = useState<
     "date" | "id" | "name" | "total" | "status"
   >("date");
@@ -819,6 +815,7 @@ export default function POSBilling() {
       nameTa: p.name_ta || undefined,
       variants: p.variants && p.variants.length ? p.variants : undefined,
       showInBilling: p.show_in_billing !== false,
+      createdAt: p.created_at,
     };
   };
 
@@ -3473,7 +3470,11 @@ export default function POSBilling() {
   );
 
   // Inventory-derived data (pure catalog — stock tracking removed).
-  const inventoryProducts = catalog.filter((c) => !c.id.startsWith("default-"));
+  // Listed in the order they were added: first product on top, newest at the bottom.
+  const addedAt = (p: CatalogItem) => new Date(p.createdAt || 0).getTime();
+  const inventoryProducts = catalog
+    .filter((c) => !c.id.startsWith("default-"))
+    .sort((a, b) => addedAt(a) - addedAt(b));
 
   // Products at or below their alert limit; out of stock always counts, even with no limit set.
   const isLowStock = (p: CatalogItem) =>
@@ -3509,17 +3510,6 @@ export default function POSBilling() {
         (p.sku || "").toLowerCase().includes(q) ||
         (p.category || "").toLowerCase().includes(q)
       );
-    })
-    .sort((a, b) => {
-      let comparison = 0;
-      if (inventorySortField === "name") {
-        comparison = (a.name || "").localeCompare(b.name || "");
-      } else if (inventorySortField === "price") {
-        comparison = (a.price ?? 0) - (b.price ?? 0);
-      } else if (inventorySortField === "gst") {
-        comparison = (a.gstRate ?? 0) - (b.gstRate ?? 0);
-      }
-      return inventorySortOrder === "asc" ? comparison : -comparison;
     });
 
   if (isCheckingAuth) {
@@ -3898,19 +3888,52 @@ export default function POSBilling() {
       return;
     }
     const headers = [
-      "Product ID",
-      "Name",
+      "S.No",
+      "Product Name",
+      "Tamil Name",
       "Description",
       "Category",
-      "Price",
+      "Size / Colour",
+      "Barcode",
+      "Selling Price",
+      "Cost Price",
+      "Stock",
+      "Low Stock Alert",
+      "Stock Value (Selling)",
+      "Stock Value (Cost)",
+      "Status",
+      "Shown in Billing",
     ];
-    const rows = inventoryProducts.map((p) => [
-      p.id,
-      p.name,
-      p.desc || "",
-      p.category || "",
-      p.price ?? "",
-    ]);
+    // A leading = keeps Excel from turning long numeric barcodes into 8.9E+12 or dropping leading zeros.
+    const asText = (v?: string | null) => (v && /^\d+$/.test(v) ? `="${v}"` : v || "");
+    // One row per product; a product with sizes / colours gets one row for each of them.
+    const rows = inventoryProducts.flatMap((p, index) => {
+      const variants: (ProductVariant | null)[] = p.variants && p.variants.length > 0 ? p.variants : [null];
+      return variants.map((v) => {
+        const isService = p.itemType === "service";
+        const price = v ? variantPrice(p, v) : Number(p.price ?? 0);
+        const cost = v ? variantCost(p, v) : Number(p.purchasePrice ?? 0);
+        const stock = Number((v ? v.stock : p.stockQuantity) ?? 0);
+        const limit = v && Number(v.lowStockAlert) > 0 ? Number(v.lowStockAlert) : stockLimitOf(p);
+        return [
+          index + 1,
+          p.name,
+          p.nameTa || "",
+          p.desc || "",
+          p.category || "",
+          v ? v.name : "",
+          asText(v ? v.barcode : p.barcode),
+          price,
+          cost,
+          isService ? "" : stock,
+          isService ? "" : limit,
+          isService ? "" : Math.max(0, stock) * price,
+          isService ? "" : Math.max(0, stock) * cost,
+          isService ? "Service" : stock <= 0 ? "Out of Stock" : stock <= limit ? "Low Stock" : "In Stock",
+          p.showInBilling === false ? "No" : "Yes",
+        ];
+      });
+    });
     const csv = [headers, ...rows]
       .map((row) =>
         row
@@ -3920,8 +3943,9 @@ export default function POSBilling() {
           })
           .join(","),
       )
-      .join("\n");
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      .join("\r\n");
+    // The byte-order mark makes Excel read Tamil and other non-English text correctly.
+    const blob = new Blob([String.fromCharCode(0xfeff) + csv], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.setAttribute("href", url);
@@ -9274,7 +9298,7 @@ export default function POSBilling() {
                   <table className="w-full text-left border-collapse min-w-[1000px]">
                     <thead className="border-b border-black/10 select-none">
                       <tr>
-                        {["Product", "Category", "Stock", "Cost / Price", "Stock Value", "Status"].map((h, i) => (
+                        {["Product", "Category", "Stock", "Selling Price", "Stock Value", "Status"].map((h, i) => (
                           <th key={h} className={`px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider ${i >= 2 && i <= 4 ? "text-right" : ""}`}>{h}</th>
                         ))}
                         <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider text-right">Actions</th>

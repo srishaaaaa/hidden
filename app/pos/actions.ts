@@ -577,14 +577,6 @@ export async function saveStoreSettings(settings: {
   upiPayeeName?: string;
   gpayNumber?: string;
   upiMessage?: string;
-  upiQrMinutes?: number;
-  billGst?: boolean;
-  billTaxMode?: 'exclusive' | 'inclusive';
-  billGstRate?: number;
-  lowStockAlarm?: boolean;
-  lowStockSound?: boolean;
-  lowStockDefaultLimit?: number;
-  lowStockRepeatSeconds?: number;
 }) {
   if (!isSupabaseConfigured) return { success: false, error: 'Database not connected' };
   try {
@@ -603,14 +595,6 @@ export async function saveStoreSettings(settings: {
       upi_payee_name: (settings.upiPayeeName || '').trim(),
       gpay_number: (settings.gpayNumber || '').trim(),
       upi_message: settings.upiMessage || null,
-      upi_qr_minutes: Math.min(60, Math.max(1, Math.round(Number(settings.upiQrMinutes) || 5))),
-      bill_default_gst: !!settings.billGst,
-      bill_default_tax_mode: settings.billTaxMode === 'exclusive' ? 'exclusive' : 'inclusive',
-      bill_default_gst_rate: Math.min(100, Math.max(0, Number(settings.billGstRate) || 0)),
-      low_stock_alarm: settings.lowStockAlarm !== false,
-      low_stock_sound: settings.lowStockSound !== false,
-      low_stock_default_limit: Math.max(0, Math.round(Number(settings.lowStockDefaultLimit) || 0)),
-      low_stock_repeat_seconds: Math.min(60, Math.max(2, Math.round(Number(settings.lowStockRepeatSeconds) || 5))),
       updated_at: new Date().toISOString(),
     };
 
