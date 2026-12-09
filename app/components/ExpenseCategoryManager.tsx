@@ -40,7 +40,7 @@ interface Props {
 const inr = (n: number) =>
   `₹${Number(n || 0).toLocaleString("en-IN", { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
 
-const PALETTE = ["#111111", "#10B981", "#3E6F8E", "#F59E0B", "#8B5CF6", "#EF4444", "#06B6D4", "#84CC16", "#EC4899", "#64748B"];
+const PALETTE = ["#0B0B0B", "#10B981", "#3E6F8E", "#F59E0B", "#8B5CF6", "#EF4444", "#06B6D4", "#84CC16", "#EC4899", "#64748B"];
 
 export default function ExpenseCategoryManager({ open, categories, usage, saving, onClose, onSave }: Props) {
   const [rows, setRows] = useState<Row[]>([]);

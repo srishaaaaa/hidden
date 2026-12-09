@@ -4,8 +4,8 @@
   "description": "Hidden Label Point of Sale, Billing & Store Management",
   "start_url": "/pos",
   "display": "standalone",
-  "background_color": "#FAFAF7",
-  "theme_color": "#111111",
+  "background_color": "#FFF7EE",
+  "theme_color": "#0B0B0B",
   "orientation": "any",
   "scope": "/",
   "icons": [

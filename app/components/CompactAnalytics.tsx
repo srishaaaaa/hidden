@@ -87,9 +87,9 @@ export default function CompactAnalytics({ analytics }: CompactAnalyticsProps) {
                 <Line
                   type="monotone"
                   dataKey="revenue"
-                  stroke="#111111"
+                  stroke="#0B0B0B"
                   strokeWidth={2.5}
-                  dot={{ r: 3, fill: '#111111' }}
+                  dot={{ r: 3, fill: '#0B0B0B' }}
                   activeDot={{ r: 5 }}
                 />
               </LineChart>
@@ -162,7 +162,7 @@ export default function CompactAnalytics({ analytics }: CompactAnalyticsProps) {
                     width={110}
                   />
                   <Tooltip content={<TooltipCard />} />
-                  <Bar dataKey="qty" fill="#111111" radius={[0, 6, 6, 0]} barSize={14} />
+                  <Bar dataKey="qty" fill="#0B0B0B" radius={[0, 6, 6, 0]} barSize={14} />
                 </BarChart>
               </ResponsiveContainer>
             </div>

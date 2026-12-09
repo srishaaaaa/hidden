@@ -590,7 +590,7 @@ export async function saveStoreSettings(settings: {
       address: settings.address,
       instagram_id: settings.instagramId,
       logo_url: settings.logoUrl || '/logo.png',
-      card_color: settings.cardColor || '#111111',
+      card_color: settings.cardColor || '#0B0B0B',
       upi_id: (settings.upiId || '').trim(),
       upi_payee_name: (settings.upiPayeeName || '').trim(),
       gpay_number: (settings.gpayNumber || '').trim(),

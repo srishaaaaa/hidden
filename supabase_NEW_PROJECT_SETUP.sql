@@ -59,7 +59,7 @@ CREATE TABLE IF NOT EXISTS public.store_settings (
   address       TEXT,
   instagram_id  TEXT,
   logo_url      TEXT DEFAULT '/logo.png',
-  card_color    TEXT DEFAULT '#111111',
+  card_color    TEXT DEFAULT '#0B0B0B',
   updated_at    TIMESTAMPTZ DEFAULT NOW()
 );
 
@@ -511,7 +511,7 @@ VALUES
    'No 14 Rajiv Gandhi Nagar, Mel Ayanambakkam, Chennai - 95',
    'hidde_nlabel',
    '/logo.png',
-   '#111111')
+   '#0B0B0B')
 ON CONFLICT (id) DO NOTHING;
 
 -- G2. Product categories

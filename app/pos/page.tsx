@@ -3882,81 +3882,56 @@ export default function POSBilling() {
     }
   };
 
-  const exportInventoryCSV = () => {
+  const exportInventoryExcel = () => {
     if (inventoryProducts.length === 0) {
       alert("No products in inventory to export.");
       return;
     }
-    const headers = [
-      "S.No",
-      "Product Name",
-      "Tamil Name",
-      "Description",
-      "Category",
-      "Size / Colour",
-      "Barcode",
-      "Selling Price",
-      "Cost Price",
-      "Stock",
-      "Low Stock Alert",
-      "Stock Value (Selling)",
-      "Stock Value (Cost)",
-      "Status",
-      "Shown in Billing",
-    ];
-    // A leading = keeps Excel from turning long numeric barcodes into 8.9E+12 or dropping leading zeros.
-    const asText = (v?: string | null) => (v && /^\d+$/.test(v) ? `="${v}"` : v || "");
-    // One row per product; a product with sizes / colours gets one row for each of them.
-    const rows = inventoryProducts.flatMap((p, index) => {
+    const r2 = (n: number) => Math.round(n * 100) / 100;
+    const statusOf = (stock: number, low: boolean) =>
+      stock <= 0 ? "Out of stock" : low ? "Low stock" : "In stock";
+
+    // One row per product; a product with sizes / colours gets a separate row for each of them.
+    const productRows: XlsxCell[][] = inventoryProducts.flatMap((p, i) => {
       const variants: (ProductVariant | null)[] = p.variants && p.variants.length > 0 ? p.variants : [null];
       return variants.map((v) => {
-        const isService = p.itemType === "service";
         const price = v ? variantPrice(p, v) : Number(p.price ?? 0);
         const cost = v ? variantCost(p, v) : Number(p.purchasePrice ?? 0);
         const stock = Number((v ? v.stock : p.stockQuantity) ?? 0);
         const limit = v && Number(v.lowStockAlert) > 0 ? Number(v.lowStockAlert) : stockLimitOf(p);
         return [
-          index + 1,
+          i + 1,
           p.name,
-          p.nameTa || "",
-          p.desc || "",
-          p.category || "",
           v ? v.name : "",
-          asText(v ? v.barcode : p.barcode),
+          p.category || "General",
+          p.desc || "",
+          (v ? v.barcode : p.barcode) || "",
           price,
           cost,
-          isService ? "" : stock,
-          isService ? "" : limit,
-          isService ? "" : Math.max(0, stock) * price,
-          isService ? "" : Math.max(0, stock) * cost,
-          isService ? "Service" : stock <= 0 ? "Out of Stock" : stock <= limit ? "Low Stock" : "In Stock",
-          p.showInBilling === false ? "No" : "Yes",
+          stock,
+          limit,
+          statusOf(stock, v ? stock <= limit : isLowStock(p)),
+          r2(Math.max(0, stock) * price),
+          r2(Math.max(0, stock) * cost),
+          p.showInBilling === false ? "Hidden" : "Visible",
         ];
       });
     });
-    const csv = [headers, ...rows]
-      .map((row) =>
-        row
-          .map((v) => {
-            const s = String(v ?? "");
-            return `"${s.replace(/"/g, '""')}"`;
-          })
-          .join(","),
-      )
-      .join("\r\n");
-    // The byte-order mark makes Excel read Tamil and other non-English text correctly.
-    const blob = new Blob([String.fromCharCode(0xfeff) + csv], { type: "text/csv;charset=utf-8;" });
+
+    const blob = buildXlsxMulti([
+      {
+        sheetName: "Products",
+        headers: ["#", "Product Name", "Size / Colour", "Category", "Description", "Barcode", "Selling Price (₹)", "Cost Price (₹)", "Stock", "Low Stock Alert", "Status", "Stock Value (₹)", "Stock Cost (₹)", "Billing Panel"],
+        rows: productRows,
+        widths: [5, 30, 18, 16, 30, 18, 17, 15, 9, 16, 14, 16, 15, 14],
+      },
+    ]);
     const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.setAttribute("href", url);
-    link.setAttribute(
-      "download",
-      `Inventory_${new Date().toISOString().split("T")[0]}.csv`,
-    );
-    link.style.visibility = "hidden";
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `Inventory_${new Date().toISOString().split("T")[0]}.xlsx`;
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   return (
@@ -9082,10 +9057,10 @@ export default function POSBilling() {
                   {inventoryView === "products" && (
                     <>
                       <button
-                        onClick={exportInventoryCSV}
+                        onClick={exportInventoryExcel}
                         className="inline-flex shrink-0 whitespace-nowrap items-center gap-2 rounded-xl border-2 border-[#A88426] bg-white px-4 py-2.5 text-[11px] font-black uppercase tracking-wider text-[#A88426] hover:bg-[#A88426]/10 transition-colors cursor-pointer"
                       >
-                        <Download className="w-4 h-4" /> Export CSV
+                        <Download className="w-4 h-4" /> Export Excel
                       </button>
                       <button
                         onClick={() => {
