@@ -4468,29 +4468,28 @@ export default function POSBilling() {
               <History className="w-5 h-5 shrink-0" />
               Order History
             </button>
-            {role === "admin" && (
-              <button
-                onClick={() => {
-                  setActiveTab("outstanding_credits");
-                  setCompletedBillData(null);
-                  if (mainScrollRef.current) mainScrollRef.current.scrollTop = 0;
-                  window.scrollTo({ top: 0, behavior: "instant" });
-                }}
-                className={`w-full flex items-center gap-3.5 px-3.5 py-3 rounded-xl font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer relative ${
-                  activeTab === "outstanding_credits"
-                    ? "bg-white text-[#8A6A1E] shadow-md"
-                    : "text-white/90 hover:bg-white/20 hover:text-white"
-                }`}
-              >
-                <CreditCard className="w-5 h-5 shrink-0" />
-                Outstanding Credits
-                {outstandingCreditCount > 0 && (
-                  <span className="ml-auto min-w-[22px] h-[22px] px-1.5 rounded-full text-[10px] font-black flex items-center justify-center bg-white text-shop shadow-xs">
-                    {outstandingCreditCount}
-                  </span>
-                )}
-              </button>
-            )}
+            {/* Admin and staff both see credits; staff get a limited view */}
+            <button
+              onClick={() => {
+                setActiveTab("outstanding_credits");
+                setCompletedBillData(null);
+                if (mainScrollRef.current) mainScrollRef.current.scrollTop = 0;
+                window.scrollTo({ top: 0, behavior: "instant" });
+              }}
+              className={`w-full flex items-center gap-3.5 px-3.5 py-3 rounded-xl font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer relative ${
+                activeTab === "outstanding_credits"
+                  ? "bg-white text-[#8A6A1E] shadow-md"
+                  : "text-white/90 hover:bg-white/20 hover:text-white"
+              }`}
+            >
+              <CreditCard className="w-5 h-5 shrink-0" />
+              Outstanding Credits
+              {outstandingCreditCount > 0 && (
+                <span className="ml-auto min-w-[22px] h-[22px] px-1.5 rounded-full text-[10px] font-black flex items-center justify-center bg-white text-shop shadow-xs">
+                  {outstandingCreditCount}
+                </span>
+              )}
+            </button>
             {role === "admin" && (
               <button
                 onClick={() => {
@@ -9835,7 +9834,7 @@ export default function POSBilling() {
         )}
 
         {/* OUTSTANDING CREDITS TAB */}
-        {role === "admin" && activeTab === "outstanding_credits" && (
+        {activeTab === "outstanding_credits" && (
           <div className="max-w-7xl mx-auto w-full pb-8">
             <OutstandingCredits
               orders={orders as any}
@@ -9859,7 +9858,8 @@ export default function POSBilling() {
                 }
               }}
               onPrintInvoice={(invId) => setPrintModalData({ id: invId, type: "invoice" })}
-              onDeleteOrder={(orderId) => void handleDeleteOrder(orderId)}
+              onDeleteOrder={role === "admin" ? (orderId) => void handleDeleteOrder(orderId) : undefined}
+              staff={role !== "admin"}
               onOrdersUpdated={async () => {
                 await fetchData();
               }}

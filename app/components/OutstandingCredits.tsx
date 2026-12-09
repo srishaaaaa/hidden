@@ -40,6 +40,12 @@ export interface OutstandingCreditsProps {
   onPrintInvoice?: (invoiceId: string) => void;
   onDeleteOrder?: (orderId: string) => void;
   onOrdersUpdated?: () => void;
+  /**
+   * Staff view: pending dues only. Staff can look bills up, print them, send WhatsApp reminders
+   * and collect payment, but cannot delete bills, change due dates, see settled history or
+   * lifetime totals, or export.
+   */
+  staff?: boolean;
 }
 
 type DatePreset = "today" | "week" | "month" | "year" | "all" | "custom";
@@ -100,6 +106,7 @@ export default function OutstandingCredits({
   onPrintInvoice,
   onDeleteOrder,
   onOrdersUpdated,
+  staff = false,
 }: OutstandingCreditsProps) {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<"outstanding" | "history">("outstanding");
@@ -276,6 +283,7 @@ export default function OutstandingCredits({
 
   // Due Date Change
   const handleDueDateChange = async (order: any, newDate: string) => {
+    if (staff) return;
     const norm = normalizeOrder(order);
     if (!norm) return;
     const rowKey = order.id || norm.id;
@@ -354,6 +362,7 @@ export default function OutstandingCredits({
 
   // Downloads the bills listed on screen, so the tab, search and period filters apply.
   const downloadCsv = () => {
+    if (staff) return;
     const isHistory = activeTab === "history";
     const list: any[] = isHistory ? filteredHistory : filteredOutstanding;
     if (list.length === 0) {
@@ -510,19 +519,21 @@ export default function OutstandingCredits({
             </label>
           </div>
 
-          <button
-            type="button"
-            onClick={downloadCsv}
-            className="inline-flex shrink-0 whitespace-nowrap items-center gap-2 rounded-xl border-2 border-[#A88426] bg-white px-4 py-2.5 text-[11px] font-black uppercase tracking-wider text-[#A88426] hover:bg-[#A88426]/10 transition-colors cursor-pointer"
-          >
-            <Download className="w-4 h-4" /> Export CSV
-          </button>
+          {!staff && (
+            <button
+              type="button"
+              onClick={downloadCsv}
+              className="inline-flex shrink-0 whitespace-nowrap items-center gap-2 rounded-xl border-2 border-[#A88426] bg-white px-4 py-2.5 text-[11px] font-black uppercase tracking-wider text-[#A88426] hover:bg-[#A88426]/10 transition-colors cursor-pointer"
+            >
+              <Download className="w-4 h-4" /> Export CSV
+            </button>
+          )}
         </div>
       </div>
 
       {/* ── STAT CARDS ── */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {kpiCards.map((card) => {
+      <div className={`grid grid-cols-1 sm:grid-cols-2 gap-4 ${staff ? "" : "lg:grid-cols-4"}`}>
+        {(staff ? kpiCards.filter((c) => c.label === "Outstanding Balance" || c.label === "Overdue Amount") : kpiCards).map((card) => {
           const Icon = card.icon;
           return (
             <div key={card.label} className="bg-white border border-black/10 rounded-2xl px-4 py-4 shadow-sm flex justify-between items-center gap-3">
@@ -577,12 +588,12 @@ export default function OutstandingCredits({
         <label className="block">
           <span className="block text-[9px] font-black uppercase tracking-wider text-black mb-1.5">Credit Status</span>
           <select
-            value={activeTab}
+            value={staff ? "outstanding" : activeTab}
             onChange={(e) => setActiveTab(e.target.value as "outstanding" | "history")}
             className="w-full bg-white border border-black/10 rounded-xl px-3 py-2.5 text-xs font-bold focus:outline-none focus:border-[#D4AF37] cursor-pointer"
           >
             <option value="outstanding">Outstanding ({filteredOutstanding.length})</option>
-            <option value="history">Settled History ({filteredHistory.length})</option>
+            {!staff && <option value="history">Settled History ({filteredHistory.length})</option>}
           </select>
         </label>
       </div>
@@ -632,7 +643,7 @@ export default function OutstandingCredits({
                           <span className="text-[11px] font-bold text-gray-500">Due:</span>
                           <DateParts
                             value={order.credit_due_date || ""}
-                            disabled={savingDueDateId === order.id}
+                            disabled={staff || savingDueDateId === order.id}
                             onChange={(v: string) => void handleDueDateChange(order, v)}
                             className={`px-2 py-0.5 rounded-md text-xs font-bold border cursor-pointer outline-none ${
                               isOverdue
@@ -745,7 +756,7 @@ export default function OutstandingCredits({
                             <div className="flex items-center gap-2">
                               <DateParts
                                 value={order.credit_due_date || ""}
-                                disabled={savingDueDateId === order.id}
+                                disabled={staff || savingDueDateId === order.id}
                                 onChange={(v: string) => void handleDueDateChange(order, v)}
                                 className={`px-2.5 py-1 rounded-lg text-xs font-bold border cursor-pointer outline-none transition-all ${
                                   isOverdue
@@ -836,7 +847,7 @@ export default function OutstandingCredits({
       )}
 
       {/* ── TAB 2: SETTLED HISTORY TABLE ── */}
-      {activeTab === "history" && (
+      {activeTab === "history" && !staff && (
         <div className="bg-white border border-black/10 rounded-2xl overflow-hidden shadow-sm">
           <div className="flex items-center gap-3 px-4 py-3.5 border-b border-black/10 bg-[#FBF3DE]/60">
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#D4AF37]/20 text-[#8A6A1E]"><History className="w-4 h-4" /></span>
