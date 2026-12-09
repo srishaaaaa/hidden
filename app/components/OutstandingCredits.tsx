@@ -40,11 +40,7 @@ export interface OutstandingCreditsProps {
   onPrintInvoice?: (invoiceId: string) => void;
   onDeleteOrder?: (orderId: string) => void;
   onOrdersUpdated?: () => void;
-  /**
-   * Staff view: pending dues only. Staff can look bills up, print them, send WhatsApp reminders
-   * and collect payment, but cannot delete bills, change due dates, see settled history or
-   * lifetime totals, or export.
-   */
+  /** Staff can see and settle credits but cannot change due dates or export the list. */
   staff?: boolean;
 }
 
@@ -532,8 +528,8 @@ export default function OutstandingCredits({
       </div>
 
       {/* ── STAT CARDS ── */}
-      <div className={`grid grid-cols-1 sm:grid-cols-2 gap-4 ${staff ? "" : "lg:grid-cols-4"}`}>
-        {(staff ? kpiCards.filter((c) => c.label === "Outstanding Balance" || c.label === "Overdue Amount") : kpiCards).map((card) => {
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {kpiCards.map((card) => {
           const Icon = card.icon;
           return (
             <div key={card.label} className="bg-white border border-black/10 rounded-2xl px-4 py-4 shadow-sm flex justify-between items-center gap-3">
@@ -588,12 +584,12 @@ export default function OutstandingCredits({
         <label className="block">
           <span className="block text-[9px] font-black uppercase tracking-wider text-black mb-1.5">Credit Status</span>
           <select
-            value={staff ? "outstanding" : activeTab}
+            value={activeTab}
             onChange={(e) => setActiveTab(e.target.value as "outstanding" | "history")}
             className="w-full bg-white border border-black/10 rounded-xl px-3 py-2.5 text-xs font-bold focus:outline-none focus:border-[#D4AF37] cursor-pointer"
           >
             <option value="outstanding">Outstanding ({filteredOutstanding.length})</option>
-            {!staff && <option value="history">Settled History ({filteredHistory.length})</option>}
+            <option value="history">Settled History ({filteredHistory.length})</option>
           </select>
         </label>
       </div>
@@ -644,6 +640,7 @@ export default function OutstandingCredits({
                           <DateParts
                             value={order.credit_due_date || ""}
                             disabled={staff || savingDueDateId === order.id}
+                            title={staff ? "Only admin can change the due date" : undefined}
                             onChange={(v: string) => void handleDueDateChange(order, v)}
                             className={`px-2 py-0.5 rounded-md text-xs font-bold border cursor-pointer outline-none ${
                               isOverdue
@@ -757,6 +754,7 @@ export default function OutstandingCredits({
                               <DateParts
                                 value={order.credit_due_date || ""}
                                 disabled={staff || savingDueDateId === order.id}
+                            title={staff ? "Only admin can change the due date" : undefined}
                                 onChange={(v: string) => void handleDueDateChange(order, v)}
                                 className={`px-2.5 py-1 rounded-lg text-xs font-bold border cursor-pointer outline-none transition-all ${
                                   isOverdue
@@ -847,7 +845,7 @@ export default function OutstandingCredits({
       )}
 
       {/* ── TAB 2: SETTLED HISTORY TABLE ── */}
-      {activeTab === "history" && !staff && (
+      {activeTab === "history" && (
         <div className="bg-white border border-black/10 rounded-2xl overflow-hidden shadow-sm">
           <div className="flex items-center gap-3 px-4 py-3.5 border-b border-black/10 bg-[#FBF3DE]/60">
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#D4AF37]/20 text-[#8A6A1E]"><History className="w-4 h-4" /></span>
