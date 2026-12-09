@@ -52,7 +52,7 @@ function Logo({ alt, className }: { alt: string; className: string }) {
   );
 }
 
-/** Loads the logo and shrinks it to a small JPEG so the PDF stays light. */
+/** Loads the logo and shrinks it to a small PNG so the PDF stays light. */
 async function logoDataUrl(): Promise<string | null> {
   try {
     const img = new Image();
@@ -64,15 +64,13 @@ async function logoDataUrl(): Promise<string | null> {
     canvas.height = size;
     const ctx = canvas.getContext("2d");
     if (!ctx) return null;
-    ctx.fillStyle = "#0B0A09"; // matches the ticket, so the round logo has no square edge
-    ctx.fillRect(0, 0, size, size);
     // Same crop as <Logo>: trim the white rim around the round artwork.
     ctx.beginPath();
     ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
     ctx.clip();
     const grown = size * LOGO_ZOOM;
     ctx.drawImage(img, (size - grown) / 2, (size - grown) / 2, grown, grown);
-    return canvas.toDataURL("image/jpeg", 0.9);
+    return canvas.toDataURL("image/png"); // keeps the corners transparent so the round logo has no square edge
   } catch {
     return null;
   }

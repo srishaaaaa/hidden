@@ -16,7 +16,7 @@ const fmtDate = (iso: string) =>
   new Date(`${iso}T12:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
 const inr = (n: number) => n.toLocaleString("en-IN", { maximumFractionDigits: 0 });
 
-/** Draws the coupon as a vector PDF hang tag (210 × 105 mm). `logo` is a JPEG/PNG data URL or null. */
+/** Draws the coupon as a vector PDF hang tag (210 × 105 mm). `logo` is a PNG data URL (transparent corners) or null. */
 export function buildCouponPdf(JsPDF: typeof import("jspdf").jsPDF, shop: CouponShop, c: CouponPdfData, customerName: string, logo: string | null) {
   const doc = new JsPDF({ orientation: "landscape", unit: "mm", format: [210, 105] });
   const W = 210;
@@ -39,15 +39,35 @@ export function buildCouponPdf(JsPDF: typeof import("jspdf").jsPDF, shop: Coupon
     doc.line(x1, y1, x2, y2);
   };
   // Tag outline with the two left corners clipped, inset by `d` from the outer edge.
-  const tag = (d: number, style: "F" | "S" | "FD") => {
+  const tagPts = (d: number): [number, number][] => {
     const l = 9 + d;
     const t = 7 + d;
     const r = W - 7 - d;
     const b = H - 7 - d;
     const cut = 15 - d * 0.6;
-    const pts: [number, number][] = [[l + cut, t], [r, t], [r, b], [l + cut, b], [l, b - cut], [l, t + cut]];
+    return [[l + cut, t], [r, t], [r, b], [l + cut, b], [l, b - cut], [l, t + cut]];
+  };
+  const tag = (d: number, style: "F" | "S" | "FD") => {
+    const pts = tagPts(d);
     const steps = pts.slice(1).map((p, i) => [p[0] - pts[i][0], p[1] - pts[i][1]]);
     doc.lines(steps, pts[0][0], pts[0][1], [1, 1], style, true);
+  };
+
+  const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  // A horizontal rule shaded like gold foil: dark at the ends, bright in the middle.
+  const foilLine = (x1: number, x2: number, y: number, width = 0.45) => {
+    const dark = rgb(GOLD_DEEP);
+    const bright = rgb("#F6E7B4");
+    const n = 48;
+    doc.setLineWidth(width);
+    for (let i = 0; i < n; i++) {
+      const t = Math.sin((Math.PI * (i + 0.5)) / n);
+      const [r, g, b] = dark.map((d, k) => Math.round(d + (bright[k] - d) * t));
+      doc.setDrawColor(r, g, b);
+      const a = x1 + ((x2 - x1) * i) / n;
+      const z = x1 + ((x2 - x1) * (i + 1)) / n + 0.05;
+      doc.line(a, y, z, y);
+    }
   };
 
   // Page and tag with a double gold rule
@@ -57,9 +77,47 @@ export function buildCouponPdf(JsPDF: typeof import("jspdf").jsPDF, shop: Coupon
   doc.setDrawColor(GOLD);
   doc.setLineWidth(0.8);
   tag(0, "FD");
+  // Fine diamond lattice, like woven cloth: a dark gold so faint it only reads as texture.
+  // Each diagonal is trimmed to the tag outline by hand (the polygon is convex and runs clockwise).
+  const poly = tagPts(2.4);
+  doc.setDrawColor("#2B2210");
+  doc.setLineWidth(0.12);
+  const diagonal = (x1: number, y1: number, x2: number, y2: number) => {
+    let t0 = 0;
+    let t1 = 1;
+    for (let i = 0; i < poly.length; i++) {
+      const [ax, ay] = poly[i];
+      const [bx, by] = poly[(i + 1) % poly.length];
+      const nx = ay - by; // inward-pointing normal of this edge
+      const ny = bx - ax;
+      const num = nx * (x1 - ax) + ny * (y1 - ay);
+      const den = nx * (x2 - x1) + ny * (y2 - y1);
+      if (den === 0) {
+        if (num < 0) return;
+      } else {
+        const t = -num / den;
+        if (den > 0) t0 = Math.max(t0, t);
+        else t1 = Math.min(t1, t);
+      }
+    }
+    if (t0 < t1) doc.line(x1 + (x2 - x1) * t0, y1 + (y2 - y1) * t0, x1 + (x2 - x1) * t1, y1 + (y2 - y1) * t1);
+  };
+  for (let k = -H; k < W; k += 3.2) {
+    diagonal(k, 0, k + H, H);
+    diagonal(k, H, k + H, 0);
+  }
   doc.setDrawColor(GOLD_DEEP);
   doc.setLineWidth(0.25);
   tag(2.4, "S");
+
+  // Corner brackets on the right-hand corners of the inner frame
+  doc.setDrawColor(GOLD);
+  doc.setLineWidth(0.5);
+  const bx = W - 7 - 2.4 - 1.6;
+  const by = 7 + 2.4 + 1.6;
+  const bb = H - 7 - 2.4 - 1.6;
+  doc.lines([[-5, 0], [0, 5]], bx, by, [1, 1], "S");
+  doc.lines([[-5, 0], [0, -5]], bx, bb, [1, 1], "S");
 
   // Eyelet and crimson cord
   const eyeX = 18;
@@ -81,7 +139,7 @@ export function buildCouponPdf(JsPDF: typeof import("jspdf").jsPDF, shop: Coupon
   doc.setTextColor(GOLD);
   spaced("PRIVILEGE CARD", cx, 18, 1.2);
   if (logo) {
-    doc.addImage(logo, "JPEG", cx - 17, 23.5, 34, 34);
+    doc.addImage(logo, "PNG", cx - 17, 23.5, 34, 34);
     doc.setDrawColor(GOLD);
     doc.setLineWidth(0.4);
     doc.circle(cx, 40.5, 18.3, "S");
@@ -103,8 +161,8 @@ export function buildCouponPdf(JsPDF: typeof import("jspdf").jsPDF, shop: Coupon
     doc.setTextColor(MUTED);
     spaced(shop.tagline.toUpperCase(), cx, 76, 0.8);
   }
-  rule(cx - 17, 81.5, cx - 3, 81.5);
-  rule(cx + 3, 81.5, cx + 17, 81.5);
+  foilLine(cx - 18, cx - 3, 81.5, 0.3);
+  foilLine(cx + 3, cx + 18, 81.5, 0.3);
   diamond(cx, 81.5, 1.1);
   doc.setFont("times", "italic");
   doc.setFontSize(9.5);
@@ -113,7 +171,7 @@ export function buildCouponPdf(JsPDF: typeof import("jspdf").jsPDF, shop: Coupon
 
   // Stitched divider
   doc.setLineDashPattern([1.4, 1.2], 0);
-  rule(80, 13, 80, H - 13, GOLD, 0.3);
+  rule(80, 15, 80, H - 15, GOLD, 0.3);
   doc.setLineDashPattern([], 0);
 
   // Offer, centred in the right-hand panel
@@ -149,8 +207,8 @@ export function buildCouponPdf(JsPDF: typeof import("jspdf").jsPDF, shop: Coupon
   // Code band
   doc.setFillColor("#16120B");
   doc.rect(left, 53, right - left, 18, "F");
-  rule(left, 53, right, 53, GOLD, 0.35);
-  rule(left, 71, right, 71, GOLD, 0.35);
+  foilLine(left, right, 53, 0.5);
+  foilLine(left, right, 71, 0.5);
   doc.setFont("helvetica", "bold");
   doc.setFontSize(6);
   doc.setTextColor(GOLD);
@@ -170,7 +228,7 @@ export function buildCouponPdf(JsPDF: typeof import("jspdf").jsPDF, shop: Coupon
   doc.setTextColor(MUTED);
   const terms = `Present this code at the billing counter. ${c.personal ? "Valid only for the mobile number it was sent to." : "Cannot be combined with other offers."}`;
   doc.text(terms, mid, 82.5, { align: "center" });
-  rule(left, 85.5, right, 85.5);
+  foilLine(left, right, 85.5, 0.25);
   const contact = [shop.address, [shop.phone && `Ph: ${shop.phone}`, shop.instagram && `Instagram: @${shop.instagram}`].filter(Boolean).join("   |   ")]
     .filter(Boolean)
     .map((l) => doc.splitTextToSize(l as string, right - left)[0]);
