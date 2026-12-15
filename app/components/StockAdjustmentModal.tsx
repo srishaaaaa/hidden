@@ -273,14 +273,14 @@ export default function StockAdjustmentModal({
               </button>
             </div>
             {!isSet && (
-              <div className="flex items-center gap-1.5 mt-2.5 flex-wrap">
-                <span className="text-[9px] font-black text-black uppercase tracking-wider mr-1">Quick:</span>
+              <div className="flex items-center gap-1 mt-2.5 flex-nowrap">
+                <span className="shrink-0 text-[9px] font-black text-black uppercase tracking-wider mr-0.5">Quick:</span>
                 {QUICK.map((n) => (
                   <button
                     key={n}
                     type="button"
                     onClick={() => bump(n)}
-                    className="px-2.5 py-1 rounded-lg bg-white border border-black/10 hover:bg-[#A88426] hover:border-[#A88426] hover:text-white text-[10px] font-black text-black cursor-pointer transition-colors"
+                    className="flex-1 min-w-0 px-1 py-1.5 text-center whitespace-nowrap rounded-lg bg-white border border-black/10 hover:bg-[#A88426] hover:border-[#A88426] hover:text-white text-[10px] font-black text-black cursor-pointer transition-colors"
                   >
                     +{n}
                   </button>

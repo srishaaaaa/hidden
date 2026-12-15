@@ -614,7 +614,7 @@ export default function OutstandingCredits({
           ) : (
             <>
               {/* Mobile Card List */}
-              <div className="md:hidden divide-y divide-gray-100">
+              <div className="hidden divide-y divide-gray-100">
                 {filteredOutstanding.map((order) => {
                   const isOverdue = order.daysOverdue > 0;
                   const isDueToday = order.daysOverdue === 0;
@@ -720,7 +720,7 @@ export default function OutstandingCredits({
               </div>
 
               {/* Desktop Table */}
-              <div className="hidden md:block overflow-x-auto">
+              <div className="block overflow-x-auto">
                 <table className="w-full text-left text-xs whitespace-nowrap">
                   <thead className="border-b border-black/10 text-[11px] font-black text-black uppercase tracking-wider select-none">
                     <tr>
@@ -866,7 +866,7 @@ export default function OutstandingCredits({
           ) : (
             <>
               {/* Mobile Card List */}
-              <div className="md:hidden divide-y divide-gray-100">
+              <div className="hidden divide-y divide-gray-100">
                 {filteredHistory.map((order) => (
                   <div key={order.id} className="p-4 space-y-2.5">
                     <div className="flex items-start justify-between gap-3">
@@ -933,7 +933,7 @@ export default function OutstandingCredits({
               </div>
 
               {/* Desktop Table */}
-              <div className="hidden md:block overflow-x-auto">
+              <div className="block overflow-x-auto">
                 <table className="w-full text-left text-xs whitespace-nowrap">
                   <thead className="border-b border-black/10 text-[11px] font-black text-black uppercase tracking-wider select-none">
                     <tr>
