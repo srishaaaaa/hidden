@@ -6592,7 +6592,7 @@ export default function POSBilling() {
 
             {/* Table */}
             <div className="bg-white border border-black/10 rounded-2xl overflow-x-auto shadow-sm">
-              <div className="grid min-w-[1050px] grid-cols-[1.2fr_1fr_1.1fr_1fr_1fr_1fr_1.9fr] gap-3 px-4 py-4 border-b border-black/10 text-[11px] font-black uppercase tracking-wider text-black">
+              <div className="grid min-w-[1120px] grid-cols-[1.2fr_1fr_1.1fr_1fr_1fr_1fr_minmax(270px,1.9fr)] gap-3 px-4 py-4 border-b border-black/10 text-[11px] font-black uppercase tracking-wider text-black">
                 <span>Deposit ID</span>
                 <span>Date &amp; Time</span>
                 <span>Customer Name</span>
@@ -6614,7 +6614,7 @@ export default function POSBilling() {
                     a.status === "COMPLETED" ? "bg-[#DCFCE7] text-[#166534] border-[#16A34A]/40" :
                     "bg-[#F4F4F5] text-[#52525B] border-black/10";
                   return (
-                    <div key={a.id} className="grid min-w-[1050px] grid-cols-[1.2fr_1fr_1.1fr_1fr_1fr_1fr_1.9fr] gap-3 px-4 py-4 border-b border-black/5 items-center text-xs hover:bg-[#FAFAF7]">
+                    <div key={a.id} className="grid min-w-[1120px] grid-cols-[1.2fr_1fr_1.1fr_1fr_1fr_1fr_minmax(270px,1.9fr)] gap-3 px-4 py-4 border-b border-black/5 items-center text-xs hover:bg-[#FAFAF7]">
                       <div className="font-medium text-black break-all">{a.id}</div>
                       <div>
                         <p className="font-black text-black">{created.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}</p>
@@ -6635,7 +6635,7 @@ export default function POSBilling() {
                           className="w-full max-w-[150px] bg-white border border-black/10 rounded-xl px-2.5 py-2 text-[11px] font-bold text-[#A88426] focus:outline-none focus:border-shop cursor-pointer"
                         />
                       </div>
-                      <div className="flex flex-col items-start lg:items-end gap-2">
+                      <div className="flex flex-col items-end gap-2">
                         <div className="flex items-center gap-2">
                           {a.status === "COMPLETED" && a.finalized_order_id && (
                             <span className="text-[9px] font-mono font-bold text-black/50">{a.finalized_order_id.replace(/^#/, "")}</span>
@@ -6680,7 +6680,7 @@ export default function POSBilling() {
                             <option value="CANCELLED">Cancelled</option>
                           </select>
                         </div>
-                        <div className="flex items-center gap-1.5 flex-wrap lg:justify-end">
+                        <div className="flex items-center gap-1.5 flex-nowrap justify-end">
                         <button onClick={() => {
                           // Paid/Balance stay static: ignore the COMPLETED auto-settle override
                          const rowTotals = calculateOrderTotals({ ...a, status: a.status === "COMPLETED" ? "PENDING" : a.status, credit_status: undefined } as any);
