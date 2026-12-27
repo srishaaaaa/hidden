@@ -9384,8 +9384,6 @@ export default function POSBilling() {
                               <td className="px-4 py-3.5 text-right">
                                 {isService ? (
                                   <span className="text-xs font-bold text-black/40">—</span>
-                                ) : p.variants && p.variants.length > 0 ? (
-                                  <span title="See each size / colour in the variant rows" className="inline-block rounded-lg border border-[#D4AF37]/40 bg-[#FBF3DE] px-2 py-1 text-[10px] font-black uppercase tracking-wider text-[#8A6A1E]">Variant</span>
                                 ) : (
                                   <div className="flex flex-col items-end">
                                     <span className={`inline-flex items-center gap-1.5 text-base font-black ${stock <= 0 ? "text-[#DC2626]" : low ? "text-[#B45309]" : "text-black"}`}>
@@ -9402,16 +9400,6 @@ export default function POSBilling() {
                                   const short = (n: number) => n.toLocaleString("en-IN", { maximumFractionDigits: 2 });
                                   const pr = productRange(p, "price");
                                   const co = productRange(p, "cost");
-                                  if (p.variants && p.variants.length > 0) {
-                                    return (
-                                      <span
-                                        title="Each size / colour has its own price: see the variant rows"
-                                        className="inline-block rounded-lg border border-[#D4AF37]/40 bg-[#FBF3DE] px-2 py-1 text-[10px] font-black uppercase tracking-wider text-[#8A6A1E]"
-                                      >
-                                        Variant
-                                      </span>
-                                    );
-                                  }
                                   return (
                                     <>
                                       <p className="text-sm font-black text-[#A88426] whitespace-nowrap">
@@ -9425,9 +9413,7 @@ export default function POSBilling() {
                                 })()}
                               </td>
                               <td className="px-4 py-3.5 text-right text-sm font-black text-black">
-                                {p.variants && p.variants.length > 0
-                                  ? <span title="See each size / colour in the variant rows" className="inline-block rounded-lg border border-[#D4AF37]/40 bg-[#FBF3DE] px-2 py-1 text-[10px] font-black uppercase tracking-wider text-[#8A6A1E]">Variant</span>
-                                  : `₹${productStockValue(p).toLocaleString("en-IN", { maximumFractionDigits: 0 })}`}
+                                {`₹${productStockValue(p).toLocaleString("en-IN", { maximumFractionDigits: 0 })}`}
                               </td>
                               <td className="px-4 py-3.5">
                                 <div className="flex flex-col items-start gap-1">
